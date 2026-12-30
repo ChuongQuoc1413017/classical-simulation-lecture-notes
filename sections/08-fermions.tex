@@ -24,18 +24,13 @@ Let $P=i\gamma_k\gamma_l$ with $k\neq l$. Then $R_P^{\dagger}(\theta)\,\gamma_m\
 \end{theorem}
 
 \begin{proof}
-\idea Only the order of the operators matters: each exchange of two different $\gamma$ gives a minus sign, and $\gamma^{2}=\Id$.
+Only the order of the operators matters: each exchange of two different $\gamma$ gives a minus sign, and $\gamma^{2}=\Id$. For example $P^{2}=-\gamma_k\gamma_l\gamma_k\gamma_l=+\gamma_k\gamma_k\gamma_l\gamma_l=\Id$, so~\eqref{eq:rotation} applies and $e^{i\theta P}=\cos\theta\,\Id+i\sin\theta\,P$.
 
-\step{1} $P^{2}=-\gamma_k\gamma_l\gamma_k\gamma_l=+\gamma_k\gamma_k\gamma_l\gamma_l=\Id$. So~\eqref{eq:rotation} applies: $e^{i\theta P}=\cos\theta\,\Id+i\sin\theta\,P$.
-
-\step{2} For $m\ne k,l$, moving $\gamma_m$ past $\gamma_k\gamma_l$ gives two minus signs. So $\gamma_m$ commutes with $P$ and does not change.
-
-\step{3} $\gamma_k$ passes one different operator, $\gamma_l$, so it anticommutes with $P$. Then $\gamma_ke^{-i\theta P/2}=e^{+i\theta P/2}\gamma_k$, and
+If $m\ne k,l$, moving $\gamma_m$ past $\gamma_k\gamma_l$ gives two minus signs. So $\gamma_m$ commutes with $P$ and does not change. In contrast, $\gamma_k$ passes only one different operator, $\gamma_l$, and anticommutes with $P$. Then $\gamma_ke^{-i\theta P/2}=e^{+i\theta P/2}\gamma_k$, and
 \begin{equation}
   R_P^{\dagger}(\theta)\,\gamma_k\,R_P(\theta)=e^{i\theta P/2}\gamma_ke^{-i\theta P/2}=e^{i\theta P}\gamma_k=\cos\theta\,\gamma_k+\sin\theta\;iP\gamma_k .
 \end{equation}
-
-\step{4} It remains to compute $iP\gamma_k=-\gamma_k\gamma_l\gamma_k=\gamma_k\gamma_k\gamma_l=\gamma_l$. In the same way $iP\gamma_l=-\gamma_k\gamma_l\gamma_l=-\gamma_k$.
+The last product is $iP\gamma_k=-\gamma_k\gamma_l\gamma_k=\gamma_k\gamma_k\gamma_l=\gamma_l$, which gives the first formula. The second follows in the same way from $iP\gamma_l=-\gamma_k\gamma_l\gamma_l=-\gamma_k$.
 \end{proof}
 
 A gate on a $2^{n}$-dimensional space acts as a rotation in a plane of a $2n$-dimensional space. The whole circuit is a real orthogonal matrix of size $2n\times2n$. If you have studied Lie algebras: the generators~\eqref{eq:jw} generate $\mathfrak{so}(2n)$ and not $\mathfrak{su}(2^{n})$. More generally, any circuit whose generators span a Lie algebra of polynomial dimension can be simulated in this spirit~\cite{goh}.
@@ -45,15 +40,13 @@ Define $G_{kl}=i\langle\gamma_k\gamma_l\rangle$ for $k\ne l$ and $G_{kk}=0$. Thi
 \end{corollary}
 
 \begin{proof}
-\step{1} $i\gamma_k\gamma_l$ is Hermitian, so $G_{kl}$ is real. Exchanging $k$ and $l$ changes the sign.
-
-\step{2} By~\eqref{eq:rot} a gate replaces $\gamma_k$ by $\sum_mR_{km}\gamma_m$ with an orthogonal matrix $R$. For $k\neq l$ the new entry is
+The operator $i\gamma_k\gamma_l$ is Hermitian, so $G_{kl}$ is real, and exchanging $k$ and $l$ changes its sign. By~\eqref{eq:rot} a gate replaces $\gamma_k$ by $\sum_mR_{km}\gamma_m$ with an orthogonal matrix $R$. For $k\neq l$ the new entry is
 \begin{equation}
   G'_{kl}=\sum_{m,m'}R_{km}R_{lm'}\,i\langle\gamma_m\gamma_{m'}\rangle=(RGR^{T})_{kl}+i\sum_mR_{km}R_{lm}=(RGR^{T})_{kl}.
 \end{equation}
-The terms with $m=m'$, where $\gamma_m^{2}=\Id$, add up to zero because different rows of $R$ are orthogonal.
+Here the terms with $m=m'$, where $\gamma_m^{2}=\Id$, add up to zero because different rows of $R$ are orthogonal.
 
-\step{3} $R$ differs from the identity only in two rows, so only two rows and two columns of $G$ change: $O(n)$ operations. Writing down the initial matrix costs $O(n^{2})$.
+As for the cost, $R$ differs from the identity only in two rows, so only two rows and two columns of $G$ change. This takes $O(n)$ operations per gate, and writing down the initial matrix takes $O(n^{2})$.
 \end{proof}
 
 \begin{steps}{free fermions}

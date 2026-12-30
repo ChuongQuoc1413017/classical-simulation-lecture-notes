@@ -56,15 +56,9 @@ On a line, let each layer consist of gates on separate pairs of neighbours. Afte
 \end{proposition}
 
 \begin{proof}
-\idea A gate and its inverse cancel if nothing stands between them.
+The idea is that a gate and its inverse cancel if nothing stands between them. In the Heisenberg picture we start with the last gate, and each gate $G$ replaces the current observable $O'$ by $G^{\dagger}O'G$. At every moment $O'$ acts only on qubits in $C$. If $G$ touches no qubit of $C$, it commutes with $O'$, so $G^{\dagger}O'G=G^{\dagger}G\,O'=O'$ and the gate has no effect. If $G$ does touch $C$, the new observable acts on the qubits of $C$ and of $G$, which is exactly the rule for enlarging $C$.
 
-\step{1} In the Heisenberg picture each gate $G$ replaces the current observable $O'$ by $G^{\dagger}O'G$, beginning with the last gate. The observable $O'$ acts only on qubits in $C$.
-
-\step{2} If $G$ touches no qubit of $C$, it commutes with $O'$. Then $G^{\dagger}O'G=G^{\dagger}G\,O'=O'$, and $G$ has no effect.
-
-\step{3} If $G$ touches $C$, the new observable acts on the qubits of $C$ and of $G$. This is the rule for enlarging $C$.
-
-\step{4} (Counting.) On a line $C$ is an interval. In one layer at most one gate crosses each end of the interval, so $C$ grows by at most one qubit per side. The first layer turns 1 qubit into at most 2, and each of the other $D-1$ layers adds at most 2. The total is $2+2(D-1)=2D$.
+To count the qubits on a line, note that $C$ is always an interval. In one layer at most one gate crosses each end of the interval, so $C$ grows by at most one qubit per side. The first layer turns 1 qubit into at most 2, and each of the other $D-1$ layers adds at most 2. The total is $2+2(D-1)=2D$.
 \end{proof}
 
 For shallow circuits, local expectation values are thus easy for any number of qubits.

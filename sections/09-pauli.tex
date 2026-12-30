@@ -14,11 +14,9 @@ and $iPQ$ is again a Pauli word up to a sign.
 \end{proposition}
 
 \begin{proof}
-\step{1} If $P$ and $Q$ commute, $Q$ also commutes with $R_P(\theta)$, and $R_P^{\dagger}R_P=\Id$.
+If $P$ and $Q$ commute, $Q$ also commutes with $R_P(\theta)$, and $R_P^{\dagger}R_P=\Id$ gives the first claim. If they anticommute, moving $Q$ past the exponential changes the sign of the exponent: $Qe^{-i\theta P/2}=e^{+i\theta P/2}Q$. Hence $e^{i\theta P/2}Qe^{-i\theta P/2}=e^{i\theta P}Q=\cos\theta\,Q+i\sin\theta\,PQ$.
 
-\step{2} If they anticommute, moving $Q$ past the exponential changes the sign of the exponent: $Qe^{-i\theta P/2}=e^{+i\theta P/2}Q$. Hence $e^{i\theta P/2}Qe^{-i\theta P/2}=e^{i\theta P}Q=\cos\theta\,Q+i\sin\theta\,PQ$.
-
-\step{3} The product $PQ$ is a Pauli word times $1$, $i$, $-1$ or $-i$. The operator $iPQ$ is Hermitian, because $(iPQ)^{\dagger}=-iQP=iPQ$. A Pauli word is Hermitian too, so the factor in front of it must be real: $+1$ or $-1$.
+Finally, the product $PQ$ is a Pauli word times $1$, $i$, $-1$ or $-i$. The operator $iPQ$ is Hermitian, because $(iPQ)^{\dagger}=-iQP=iPQ$. A Pauli word is Hermitian too, so the factor in front of it must be real, that is, $+1$ or $-1$.
 \end{proof}
 
 A word either stays or splits into two, like a path in Section~\ref{sec:statevector}. In the end, words that contain only $\Id$ and $Z$ contribute their coefficient to $\bra{0^{n}}\cdot\ket{0^{n}}$, and all others contribute 0. For $\theta=\pi/2$ there is no splitting: this is a Clifford gate. In general the number of words can approach $4^{n}$, which is \emph{worse} than the state vector. The method becomes useful through truncation: drop words with small coefficients or with many non-trivial factors.
@@ -71,13 +69,7 @@ Let every qubit pass through depolarizing noise, $\mathcal E(\rho)=(1-p)\rho+p\,
 \end{proposition}
 
 \begin{proof}
-\idea Noise mixes in the state $\frac\Id2$, in which $X$, $Y$ and $Z$ have expectation value 0.
-
-\step{1} One qubit. For every observable $A$, $\Tr(\mathcal E(\rho)A)=(1-p)\Tr(\rho A)+\frac p2\Tr\rho\,\Tr A=\Tr\bigl(\rho\,[(1-p)A+\tfrac p2\Tr(A)\,\Id]\bigr)$. The bracket is the observable in the Heisenberg picture.
-
-\step{2} For $A=\Id$, with trace 2, the bracket is $\Id$. For $A=X,Y,Z$, with trace 0, it is $(1-p)A$.
-
-\step{3} The noise acts on each qubit separately, so the factors multiply: one factor $1-p$ for each of the $w$ non-trivial letters.
+The noise mixes in the state $\frac\Id2$, in which $X$, $Y$ and $Z$ have expectation value 0. For one qubit and every observable $A$ we have $\Tr(\mathcal E(\rho)A)=(1-p)\Tr(\rho A)+\frac p2\Tr\rho\,\Tr A=\Tr\bigl(\rho\,[(1-p)A+\tfrac p2\Tr(A)\,\Id]\bigr)$, and the bracket is the observable in the Heisenberg picture. For $A=\Id$, with trace 2, the bracket is $\Id$. For $A=X,Y,Z$, with trace 0, it is $(1-p)A$. Since the noise acts on each qubit separately, the factors multiply, and we obtain one factor $1-p$ for each of the $w$ non-trivial letters.
 \end{proof}
 
 A word that is heavy in each of $D$ noisy layers is suppressed by $(1-p)^{wD}$. This idea leads to polynomial-time algorithms for sampling from noisy random circuits~\cite{aharonov} and, for constant noise and averaged over input states, for expectation values of arbitrary noisy circuits~\cite{schuster}. A quantum computer without error correction is in a race not only against other computers but against its own noise.

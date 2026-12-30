@@ -22,18 +22,13 @@ Let $A,B$ be Hermitian matrices, $H=A+B$, $t\ge0$ and $\delta=t/r$. In operator 
 \end{theorem}
 
 \begin{proof}
-\idea Find the error of one short step by differentiating, then add up $r$ steps.
-
-\step{1} Let $F(s)=e^{iHs}e^{-iAs}e^{-iBs}$. If the formula were exact, $F(s)$ would be $\Id$. We have $F(0)=\Id$, and with $H-A=B$
+We first bound the error of one short time step by differentiating, and then add up the errors of all $r$ steps. Let $F(s)=e^{iHs}e^{-iAs}e^{-iBs}$. If the formula were exact, $F(s)$ would be $\Id$. We have $F(0)=\Id$, and with $H-A=B$
 \begin{equation}
   F'(s)=i\,e^{iHs}\,D(s)\,e^{-iAs}e^{-iBs},\qquad D(s)=B-e^{-iAs}Be^{iAs}.
 \end{equation}
+The matrix $D(s)$ is small. Indeed $D(0)=0$, and $D'(s)=i\,e^{-iAs}[A,B]\,e^{iAs}$ has norm $\norm{[A,B]}$, because multiplying by unitary matrices does not change the norm. Hence $\norm{D(s)}\le s\,\norm{[A,B]}$, and integrating gives $\norm{F(\delta)-\Id}\le\int_0^{\delta}\norm{D(s)}\,ds\le\frac{\delta^{2}}2\norm{[A,B]}$. After multiplication by the unitary $e^{-iH\delta}$ we see that $e^{-iA\delta}e^{-iB\delta}$ differs from $e^{-iH\delta}$ by at most this amount.
 
-\step{2} $D(s)$ is small: $D(0)=0$, and $D'(s)=i\,e^{-iAs}[A,B]\,e^{iAs}$ has norm $\norm{[A,B]}$, because multiplying by unitary matrices does not change the norm. Hence $\norm{D(s)}\le s\,\norm{[A,B]}$.
-
-\step{3} One step: $\norm{F(\delta)-\Id}\le\int_0^{\delta}\norm{D(s)}\,ds\le\frac{\delta^{2}}2\norm{[A,B]}$. Multiplying by the unitary $e^{-iH\delta}$ shows that $e^{-iA\delta}e^{-iB\delta}$ differs from $e^{-iH\delta}$ by at most this amount.
-
-\step{4} Many steps: for unitary $V,W$ we have $V^{r}-W^{r}=V^{r-1}(V-W)+(V^{r-1}-W^{r-1})W$, so $\norm{V^{r}-W^{r}}\le\norm{V-W}+\norm{V^{r-1}-W^{r-1}}$. Repeating this gives $\norm{V^{r}-W^{r}}\le r\norm{V-W}$. The total error is at most $r\cdot\frac{\delta^{2}}2\norm{[A,B]}=\frac{t^{2}}{2r}\norm{[A,B]}$.
+It remains to see that errors only add up. For unitary $V,W$ we have $V^{r}-W^{r}=V^{r-1}(V-W)+(V^{r-1}-W^{r-1})W$, so $\norm{V^{r}-W^{r}}\le\norm{V-W}+\norm{V^{r-1}-W^{r-1}}$. Repeating this gives $\norm{V^{r}-W^{r}}\le r\norm{V-W}$. The total error is therefore at most $r\cdot\frac{\delta^{2}}2\norm{[A,B]}=\frac{t^{2}}{2r}\norm{[A,B]}$.
 \end{proof}
 
 The order of the two factors does not matter for this bound. The error vanishes if $A$ and $B$ commute, as it must. The symmetric \emph{second-order} formula $e^{-iA\delta/2}e^{-iB\delta}e^{-iA\delta/2}$ costs almost the same and has error $O(t^{3}/r^{2})$. A general theory is given in~\cite{childs}.

@@ -25,19 +25,16 @@ Given $\ket\psi$, choose $j$ with probability $p_j=\norm{K_j\ket\psi}^{2}$ and s
 \end{theorem}
 
 \begin{proof}
-\idea The probability $p_j$ cancels exactly the normalization of the state.
-
-\step{1} The probabilities add up to 1, because $\sum_jK_j^{\dagger}K_j=\Id$:
+The probabilities add up to 1, because $\sum_jK_j^{\dagger}K_j=\Id$:
 \begin{equation}
   \sum_jp_j=\sum_j\bra\psi K_j^{\dagger}K_j\ket\psi=\braket\psi\psi=1 .
 \end{equation}
-
-\step{2} One channel. Branches with $p_j=0$ are never chosen. The average is
+Now consider a single channel. Branches with $p_j=0$ are never chosen, and in all others the probability $p_j$ cancels exactly the normalization of the state. The average is
 \begin{equation}
   \sum_jp_j\,\frac{K_j\proj\psi K_j^{\dagger}}{p_j}=\sum_jK_j\proj\psi K_j^{\dagger}=\mathcal E(\proj\psi).
 \end{equation}
 
-\step{3} Many channels. Suppose that before some gate or channel the random states $\ket\phi$ have the average $\rho$. A gate gives the average $U\rho U^{\dagger}$. A channel gives, by Step 2 for each $\ket\phi$, the average of $\mathcal E(\proj\phi)$. Since $\mathcal E$ is linear, this is $\mathcal E(\rho)$. So the average stays correct from the first step to the last.
+For a whole circuit, suppose that before some gate or channel the random states $\ket\phi$ have the average $\rho$. A gate turns this average into $U\rho U^{\dagger}$. A channel turns it into the average of $\mathcal E(\proj\phi)$, as we have just seen, and since $\mathcal E$ is linear, this is $\mathcal E(\rho)$. So the average remains correct from the beginning of the circuit to its end.
 \end{proof}
 
 For an observable, averaging $K$ trajectories gives an estimate with standard error $\sigma/\sqrt K$, where $\sigma$ is the spread of the values $\bra{\psi}O\ket\psi$ between trajectories. We trade the factor $2^{n}$ in memory for a statistical error.

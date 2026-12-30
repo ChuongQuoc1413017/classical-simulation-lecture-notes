@@ -40,15 +40,9 @@ Its probability to name $s$ correctly is at most $\bigl(\frac{q(q-1)}2+1\bigr)/(
 \end{theorem}
 
 \begin{proof}
-\idea As long as all values are different, they are meaningless labels. The only information is which strings are \emph{not} $s$.
+As long as all values are different, they are meaningless labels, and the only information is which strings are \emph{not} $s$. Indeed, two inputs $x\ne x'$ have the same value exactly if $x\oplus x'=s$. Suppose that no such pair has been found so far. Because $f$ is random, the values seen are just random different labels, whatever $s$ is. They say only that $s$ is none of the differences $x\oplus x'$ of the inputs used. All other candidates are still equally likely.
 
-\step{1} Two inputs $x\ne x'$ have the same value exactly if $x\oplus x'=s$. Suppose that no such pair has been found so far. Because $f$ is random, the values seen are just random different labels, whatever $s$ is. They say only that $s$ is none of the differences $x\oplus x'$ of the inputs used. All other candidates are still equally likely.
-
-\step{2} After $q$ questions there are at most $\frac{q(q-1)}2$ differences, however cleverly the questions were chosen. A pair has been found only if $s$ is one of them. Since $s$ was chosen uniformly among $2^{n}-1$ strings, this gives the first bound.
-
-\step{3} If no pair was found, the algorithm can only guess among the remaining candidates. This adds one more string that can be right: at most $\frac{q(q-1)}2+1$ favourable strings out of $2^{n}-1$.
-
-\step{4} For a constant probability of success, $q^{2}$ must be of the order of $2^{n}$.
+After $q$ questions there are at most $\frac{q(q-1)}2$ differences, however cleverly the questions were chosen. A pair has been found only if $s$ is one of them. Since $s$ was chosen uniformly among $2^{n}-1$ strings, this gives the first bound. If no pair was found, the algorithm can only guess among the remaining candidates. This adds one more string that can be right, so at most $\frac{q(q-1)}2+1$ strings out of $2^{n}-1$ are favourable. For a constant probability of success, $q^{2}$ must therefore be of the order of $2^{n}$.
 \end{proof}
 
 \begin{remark}
@@ -60,22 +54,17 @@ Prepare $2^{-n/2}\sum_x\ket x\ket{f(x)}$ with one evaluation of $f$, apply $H$ t
 \end{theorem}
 
 \begin{proof}
-\idea The two partners $x$ and $x\oplus s$ interfere. For wrong outcomes $y$ they cancel.
-
-\step{1} For a fixed value of $f$, the first register contains a pair, $\frac1{\sqrt2}(\ket x+\ket{x\oplus s})$. The Hadamard gates turn $\ket x$ into $2^{-n/2}\sum_y(-1)^{x\cdot y}\ket y$. So the amplitude of $\ket y$ is
+The two partners $x$ and $x\oplus s$ interfere, and for wrong outcomes $y$ they cancel. To see this, fix a value of $f$. The first register then contains a pair, $\frac1{\sqrt2}(\ket x+\ket{x\oplus s})$. The Hadamard gates turn $\ket x$ into $2^{-n/2}\sum_y(-1)^{x\cdot y}\ket y$, so the amplitude of $\ket y$ is
 \begin{equation}
   \frac{(-1)^{x\cdot y}+(-1)^{(x\oplus s)\cdot y}}{\sqrt{2^{n+1}}}=\frac{(-1)^{x\cdot y}}{\sqrt{2^{n+1}}}\bigl(1+(-1)^{s\cdot y}\bigr).
 \end{equation}
+If $s\cdot y=1$, the bracket is 0. If $s\cdot y=0$, the bracket is 2, and the probability is $\frac4{2^{n+1}}=2^{-(n-1)}$. This does not depend on the value of $f$.
 
-\step{2} If $s\cdot y=1$, the bracket is 0. If $s\cdot y=0$, the bracket is 2, and the probability is $\frac4{2^{n+1}}=2^{-(n-1)}$. This does not depend on the value of $f$.
-
-\step{3} Each $y$ is a linear equation $y\cdot s=0$. The allowed $y$ form a space with $2^{n-1}$ elements. When $n-1$ independent ones are known, exactly two strings solve all equations: $0^{n}$ and $s$.
-
-\step{4} If $k$ independent strings are known, they span $2^{k}$ of the $2^{n-1}$ allowed ones. The next $y$ is new with probability $1-2^{k-(n-1)}$. The average waiting time is one divided by this probability. Adding up over $k=0,\dots,n-2$, with $j=n-1-k$,
+How many repetitions do we need? Each $y$ is a linear equation $y\cdot s=0$, and the allowed $y$ form a space with $2^{n-1}$ elements. When $n-1$ independent ones are known, exactly two strings solve all equations: $0^{n}$ and $s$. If $k$ independent strings are known, they span $2^{k}$ of the $2^{n-1}$ allowed ones, so the next $y$ is new with probability $1-2^{k-(n-1)}$. The average waiting time is one divided by this probability. Adding up over $k=0,\dots,n-2$, with $j=n-1-k$, we obtain
 \begin{equation}
   \sum_{j=1}^{n-1}\frac1{1-2^{-j}}=\sum_{j=1}^{n-1}\Bigl(1+\frac1{2^{j}-1}\Bigr)<(n-1)+2=n+1 .
 \end{equation}
-The last step uses $\frac1{2^{j}-1}\le\frac1{2^{j-1}}$, and $\sum_{j\ge1}2^{-(j-1)}=2$.
+Here we used $\frac1{2^{j}-1}\le\frac1{2^{j-1}}$ and $\sum_{j\ge1}2^{-(j-1)}=2$.
 \end{proof}
 
 The proof shows how a quantum computer gains. It does \emph{not} try all inputs and look at the results: measuring at once would give one random $x$. The gain comes from interference, which cancels every outcome that carries wrong information about $s$. This is possible only because the problem has a structure. Shor's algorithm for factoring~\cite{shor} is built on the same idea.
@@ -132,15 +121,11 @@ For uniformly random strings the expected score is 0. For samples from a perfect
 \end{proposition}
 
 \begin{proof}
-\step{1} For uniform strings, $p(x_i)$ has the average $\frac1d\sum_xp(x)=\frac1d$. The expected score is $d\cdot\frac1d-1=0$.
+For uniform strings, $p(x_i)$ has the average $\frac1d\sum_xp(x)=\frac1d$, and the expected score is $d\cdot\frac1d-1=0$. A perfect device produces $x$ with probability $p(x)$, so the average of $p(x_i)$ is $\sum_xp(x)^{2}$. We therefore need the average of $p(x)^{2}=\abs{\psi_x}^{4}$ over random states.
 
-\step{2} A perfect device produces $x$ with probability $p(x)$, so the average of $p(x_i)$ is $\sum_xp(x)^{2}$. We need the average of $p(x)^{2}=\abs{\psi_x}^{4}$ over random states.
+All coordinates of a random state are equivalent. Let $\alpha$ be the average of $\abs{\psi_1}^{4}$ and $\beta$ that of $\abs{\psi_1}^{2}\abs{\psi_2}^{2}$. From $(\sum_x\abs{\psi_x}^{2})^{2}=1$ we get $d\,\alpha+d(d-1)\,\beta=1$. For a second equation, note that the state remains random if $\psi_1$ is replaced by $\frac1{\sqrt2}(\psi_1+\psi_2)$. Expand the fourth power of its absolute value. Terms that depend on the phases of $\psi_1$ and $\psi_2$ average to zero, and what remains is $\alpha=\frac14(2\alpha+2\beta+2\beta)$. Hence $\alpha=2\beta$.
 
-\step{3} All coordinates of a random state are equivalent. Let $\alpha$ be the average of $\abs{\psi_1}^{4}$ and $\beta$ that of $\abs{\psi_1}^{2}\abs{\psi_2}^{2}$. From $(\sum_x\abs{\psi_x}^{2})^{2}=1$ we get $d\,\alpha+d(d-1)\,\beta=1$.
-
-\step{4} The state remains random if $\psi_1$ is replaced by $\frac1{\sqrt2}(\psi_1+\psi_2)$. Expand the fourth power of its absolute value. Terms that depend on the phases of $\psi_1$ and $\psi_2$ average to zero, and what remains is $\alpha=\frac14(2\alpha+2\beta+2\beta)$. Hence $\alpha=2\beta$.
-
-\step{5} The two equations give $\alpha=\frac2{d(d+1)}$. The expected score is $d\cdot d\cdot\alpha-1=\frac{2d}{d+1}-1=\frac{d-1}{d+1}$.
+Together the two equations give $\alpha=\frac2{d(d+1)}$, and the expected score is $d\cdot d\cdot\alpha-1=\frac{2d}{d+1}-1=\frac{d-1}{d+1}$.
 \end{proof}
 
 A perfect device hits the likely strings more often, and the score measures this preference. If every error destroys the correlation with $p$ completely, a circuit with $m$ gates and error rate $e$ per gate has $F\approx(1-e)^{m}$. The score thus estimates the fidelity~\cite{boixo}.

@@ -35,7 +35,7 @@
 \usepackage[most]{tcolorbox}
 \newtcolorbox{steps}[1]{breakable,enhanced,lines before break=6,colback=noteviolet!4,colframe=noteviolet!4,borderline west={2pt}{0pt}{noteviolet},sharp corners,
   boxrule=0pt,left=10pt,right=8pt,top=6pt,bottom=6pt,before skip=10pt,after skip=10pt,
-  before upper={{\sffamily\bfseries\color{noteviolet}Step by step: #1}\par\smallskip\setlength{\parskip}{5pt plus 1pt}\interlinepenalty=10000\relax}}
+  before upper={{\sffamily\bfseries\color{noteviolet}Recipe: #1}\par\smallskip\setlength{\parskip}{5pt plus 1pt}\interlinepenalty=10000\relax}}
 \newtcolorbox{byhand}[1]{breakable,enhanced,lines before break=6,colback=teal!5,colframe=teal!5,borderline west={2pt}{0pt}{teal},sharp corners,
   boxrule=0pt,left=10pt,right=8pt,top=6pt,bottom=6pt,before skip=10pt,after skip=10pt,
   before upper={{\sffamily\bfseries\color{teal!80!black}By hand: #1}\par\smallskip\setlength{\parskip}{5pt plus 1pt}\interlinepenalty=10000\relax}}
@@ -64,10 +64,6 @@
 \newtheorem{example}[theorem]{Example}
 \newtheorem{exercise}[theorem]{Exercise}
 \newtheorem{remark}[theorem]{Remark}
-
-% proofs: one idea, then numbered steps
-\newcommand{\idea}{\textbf{Idea.}\ }
-\newcommand{\step}[1]{\par\smallskip\noindent\textbf{Step #1.}\ }
 
 \newcommand{\ket}[1]{\left|#1\right\rangle}
 \newcommand{\bra}[1]{\left\langle#1\right|}

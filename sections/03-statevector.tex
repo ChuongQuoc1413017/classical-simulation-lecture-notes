@@ -94,13 +94,9 @@ An amplitude of a circuit with $m$ gates on at most two qubits can be computed w
 \end{proposition}
 
 \begin{proof}
-\idea Walk through the tree of all paths and never store more than the current branch.
+We walk through the tree of all paths and never store more than the current branch. Start from the last gate and the final bit string $b$. A two-qubit gate can change only its own two bits, so at most $2^{2}=4$ bit strings before the gate can lead to $b$. For each of them we continue in the same way with the previous gate. The tree therefore has $m$ levels and at most 4 branches at each node, hence at most $4^{m}$ paths.
 
-\step{1} Start from the last gate and the final bit string $b$. A two-qubit gate can change only its own two bits, so at most $2^{2}=4$ bit strings before the gate can lead to $b$.
-
-\step{2} For each of them continue with the previous gate. The tree has $m$ levels and at most 4 branches at each node, hence at most $4^{m}$ paths.
-
-\step{3} At each level we remember only which branch we are in and the sum so far. When a branch is finished, we undo its bit changes and take the next one.
+The memory stays small because at each level we remember only which branch we are in and the sum so far. When a branch is finished, we undo its bit changes and take the next one.
 \end{proof}
 
 For three qubits at depth 6 the state vector stores 8 numbers, while the path sum visits $262\,144$ paths (Figure~\ref{fig:statevector}, right). Between the two extremes there are hybrid methods that cut the circuit into halves, store the state of each half, and sum over paths only for the gates that cross the cut~\cite{aaronsonChen,markovSF}.

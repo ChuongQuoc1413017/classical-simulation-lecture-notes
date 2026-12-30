@@ -20,19 +20,13 @@ The stabilizer state exists and is unique up to a phase. If a Pauli word $Q$ com
 \end{lemma}
 
 \begin{proof}
-\idea Write the projector on the state in two ways.
-
-\step{1} Each $\frac12(\Id+P_j)$ projects on the vectors with $P_j\ket\psi=\ket\psi$. They commute, so
+The trick is to write the projector on the state in two ways. Each $\frac12(\Id+P_j)$ projects on the vectors with $P_j\ket\psi=\ket\psi$. These projectors commute, so
 \begin{equation}
   \Pi=\prod_{j=1}^{n}\frac{\Id+P_j}2=\frac1{2^{n}}\sum_{g}g
 \end{equation}
-projects on the vectors that satisfy all conditions. On the right, $g$ runs over all $2^{n}$ products of generators.
+projects on the vectors that satisfy all conditions. On the right, $g$ runs over all $2^{n}$ products of generators. A Pauli word has trace 0, except for $\Id$, which has trace $2^{n}$. By independence $\Id$ appears exactly once in the sum and $-\Id$ never. So $\Tr\Pi=1$, which means that the space of solutions has dimension 1. This proves existence and uniqueness.
 
-\step{2} A Pauli word has trace 0, except for $\Id$, which has trace $2^{n}$. By independence $\Id$ appears exactly once in the sum and $-\Id$ never. So $\Tr\Pi=1$: the space of solutions has dimension 1.
-
-\step{3} Let $Q$ commute with all generators. Then $P_jQ\ket\psi=QP_j\ket\psi=Q\ket\psi$ for all $j$. By uniqueness $Q\ket\psi=\lambda\ket\psi$, and $Q^{2}=\Id$ gives $\lambda=\pm1$.
-
-\step{4} So $\lambda=\bra\psi Q\ket\psi=\Tr(\Pi Q)=2^{-n}\sum_g\Tr(gQ)$. This is not 0, so some $gQ$ has non-zero trace, which means $g=\pm Q$.
+Now let $Q$ commute with all generators. Then $P_jQ\ket\psi=QP_j\ket\psi=Q\ket\psi$ for all $j$. By uniqueness $Q\ket\psi=\lambda\ket\psi$, and $Q^{2}=\Id$ gives $\lambda=\pm1$. On the other hand, $\lambda=\bra\psi Q\ket\psi=\Tr(\Pi Q)=2^{-n}\sum_g\Tr(gQ)$. Since this is not 0, some $gQ$ has non-zero trace, and therefore $g=\pm Q$.
 \end{proof}
 
 If a gate $U$ acts, the new state is stabilized by $UP_jU^{\dagger}$. For most gates these are no longer Pauli words. For some gates they are.
@@ -59,21 +53,19 @@ A circuit of Clifford gates and measurements of $Z$, starting from $\ket{0^{n}}$
 \end{theorem}
 
 \begin{proof}
-\idea Never write down the state. Update its $n$ generators.
+We never write down the state and only update its $n$ generators. Storing them is cheap. A Pauli word needs $2n+1$ bits: for each qubit, does it contain $X$, does it contain $Z$ (both for $Y$), and one bit for the sign. At the start, the generators of $\ket{0^{n}}$ are $Z_1,\dots,Z_n$.
 
-\step{1} \emph{Storage.} A Pauli word needs $2n+1$ bits: for each qubit, does it contain $X$, does it contain $Z$ (both for $Y$), and one bit for the sign. The generators of $\ket{0^{n}}$ are $Z_1,\dots,Z_n$.
+Gates are easy as well. If $P_j\ket\psi=\ket\psi$, then $(UP_jU^{\dagger})U\ket\psi=U\ket\psi$, so the new generators are $UP_jU^{\dagger}$. By the table, a gate changes a few bits in each of the $n$ words, at cost $O(n)$.
 
-\step{2} \emph{Gates.} If $P_j\ket\psi=\ket\psi$, then $(UP_jU^{\dagger})U\ket\psi=U\ket\psi$. So the new generators are $UP_jU^{\dagger}$. By the table, a gate changes a few bits in each of the $n$ words. Cost: $O(n)$.
-
-\step{3} \emph{Measuring $Z_a$, random case.} Suppose some generator $P$ anticommutes with $Z_a$. Then
+The interesting part is a measurement of $Z_a$. Suppose first that some generator $P$ anticommutes with $Z_a$. Then
 \begin{equation}
   \bra\psi Z_a\ket\psi=\bra\psi PZ_aP\ket\psi=-\bra\psi Z_a\ket\psi=0,
 \end{equation}
-so both outcomes have probability $\frac12$. Choose one, $Z_a=\pm1$. If other generators anticommute with $Z_a$, multiply each of them by $P$. They then commute with $Z_a$, still describe the old state, and hence also the state after the projection $\frac12(\Id\pm Z_a)$. Replace $P$ by $\pm Z_a$. The result is a set of $n$ commuting generators of the new state. They are independent: $Z_a$ anticommutes with $P$, while all products of the other generators commute with $P$, so $\pm Z_a$ is not one of them.
+so the outcome is random, and both values have probability $\frac12$. Choose one, $Z_a=\pm1$. If other generators anticommute with $Z_a$, multiply each of them by $P$. They then commute with $Z_a$, still describe the old state, and hence also the state after the projection $\frac12(\Id\pm Z_a)$. Finally replace $P$ by $\pm Z_a$. The result is a set of $n$ commuting generators of the new state. They are independent: $Z_a$ anticommutes with $P$, while all products of the other generators commute with $P$, so $\pm Z_a$ is not one of them.
 
-\step{4} \emph{Measuring $Z_a$, certain case.} Suppose all generators commute with $Z_a$. By Lemma~\ref{lem:stab}, $Z_a\ket\psi=\pm\ket\psi$: the outcome is certain. Also by the lemma, $\pm Z_a$ is a product of generators. Which product is a system of linear equations over bits, and its sign is the outcome.
+If instead all generators commute with $Z_a$, then $Z_a\ket\psi=\pm\ket\psi$ by Lemma~\ref{lem:stab}, and the outcome is certain. The lemma also says that $\pm Z_a$ is a product of generators. To find out which product, we solve a system of linear equations over bits, and the sign of the product is the outcome.
 
-\step{5} \emph{Weak and strong.} Following the steps with a fair coin produces samples. To compute the probability of a given string $b$, prescribe the outcomes instead of tossing coins. The probability is the product of factors $\frac12$ (random case), 1 or 0 (certain case, right or wrong outcome).
+Choosing the random outcomes with a fair coin produces samples, which is weak simulation. For strong simulation we want the probability of a given string $b$, so we prescribe the outcomes instead of tossing coins. The probability is the product of a factor $\frac12$ for every random outcome and a factor 1 or 0 for every certain one, depending on whether it agrees with $b$.
 \end{proof}
 
 Aaronson and Gottesman~\cite{aaronson} store $n$ additional words, called destabilizers, which reveal the product in the certain case without solving equations. A measurement then costs $O(n^{2})$. Modern programs~\cite{gidney} handle thousands of qubits and millions of gates, which is essential for research on quantum error correction.

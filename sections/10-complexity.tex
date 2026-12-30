@@ -28,11 +28,9 @@ $\mathrm{BPP}\subseteq\mathrm{BQP}\subseteq\mathrm{PSPACE}$.
 \end{theorem}
 
 \begin{proof}
-\step{1} \emph{BPP in BQP.} A classical computation can be made reversible with some additional bits, and reversible gates are quantum gates. Random bits come from applying $H$ to $\ket0$ and measuring.
+For the first inclusion, a classical computation can be made reversible with some additional bits, and reversible gates are quantum gates. Random bits come from applying $H$ to $\ket0$ and measuring.
 
-\step{2} \emph{BQP in PSPACE.} Let the quantum computer answer ``yes'' if the final string $b$ lies in a set $Y$. The probability of ``yes'' is $\sum_{b\in Y}\abs{\bra bU\ket{0^{n}}}^{2}$. By Proposition~\ref{prop:feynman} each amplitude needs only polynomial memory. We compute one after the other and keep only the running sum.
-
-\step{3} \emph{Rounding.} The sums contain at most $2^{O(n+m)}$ terms. If all numbers are kept with $O(n+m)$ digits and a sufficiently large constant, the total error is far below $\frac16$. This is enough to distinguish probability $\ge\frac23$ from $\le\frac13$.
+For the second, let the quantum computer answer ``yes'' if the final string $b$ lies in a set $Y$. The probability of ``yes'' is $\sum_{b\in Y}\abs{\bra bU\ket{0^{n}}}^{2}$. By Proposition~\ref{prop:feynman} each amplitude needs only polynomial memory, so we compute one after the other and keep only the running sum. Rounding does no harm. The sums contain at most $2^{O(n+m)}$ terms, and if all numbers are kept with $O(n+m)$ digits and a sufficiently large constant, the total error is far below $\frac16$. This is enough to distinguish probability $\ge\frac23$ from $\le\frac13$.
 \end{proof}
 
 A quantum computer therefore solves no problem that a classical computer could not solve \emph{in principle}. The difference can only be time. A finer analysis of the path sum gives $\mathrm{BQP}\subseteq\mathrm P^{\#\mathrm P}$, polynomial time with access to a counting oracle (Figure~\ref{fig:classes}).
@@ -60,26 +58,21 @@ Computing the \emph{probability} of the outcome $0^{n}$ of such circuits exactly
 \end{theorem}
 
 \begin{proof}
-\idea The Hadamard gates create all inputs $x$ at once, and $D_f$ attaches a minus sign to each solution.
-
-\step{1} $H^{\otimes n}\ket{0^{n}}=2^{-n/2}\sum_x\ket x$, and $D_f\ket x=(-1)^{f(x)}\ket x$. So the amplitude is $2^{-n}g$ with
+The Hadamard gates create all inputs $x$ at once, and $D_f$ attaches a minus sign to each solution. In formulas, $H^{\otimes n}\ket{0^{n}}=2^{-n/2}\sum_x\ket x$ and $D_f\ket x=(-1)^{f(x)}\ket x$. So the amplitude is $2^{-n}g$ with
 \begin{equation}
   g=\sum_x(-1)^{f(x)}=(\text{number of }x\text{ with }f=0)-(\text{number with }f=1)=2^{n}-2\,\#f .
 \end{equation}
+Computing $\#f$ for cubic polynomials is \#P-complete; see~\cite{montanaro} for the connection with circuits. If we had the \emph{amplitude}, we would be done. But strong simulation gives only the probability $g^{2}/4^{n}$. Since $g^{2}$ is an integer, an error below $\frac12\cdot4^{-n}$ still determines $\abs g$. Only the sign of $g$ is missing.
 
-\step{2} Computing $\#f$ for cubic polynomials is \#P-complete; see~\cite{montanaro} for the connection with circuits. If we had the \emph{amplitude}, we would be done.
+To find the sign, split the sum according to $x_1$: $g=g_0+g_1$, where $g_0$ and $g_1$ belong to the polynomials with $x_1=0$ and $x_1=1$ inserted. They are cubic polynomials in $n-1$ variables. (A constant term only changes the sign of the amplitude.) If $g\neq0$, it has the same sign as the summand with the larger absolute value, or as both if they are equal. So we compute $\abs{g_0}$ and $\abs{g_1}$, go to the larger one, and continue with $x_2$. After $n$ rounds all variables are fixed, and the sign is $(-1)^{f(x)}$ for one known $x$.
 
-\step{3} Strong simulation gives only the probability $g^{2}/4^{n}$. Since $g^{2}$ is an integer, an error below $\frac12\cdot4^{-n}$ still determines $\abs g$. The sign of $g$ is missing.
-
-\step{4} \emph{Finding the sign.} Split the sum according to $x_1$: $g=g_0+g_1$, where $g_0$ and $g_1$ belong to the polynomials with $x_1=0$ and $x_1=1$ inserted. They are cubic polynomials in $n-1$ variables. (A constant term only changes the sign of the amplitude.) If $g\neq0$, it has the same sign as the summand with the larger absolute value, or as both if they are equal. So compute $\abs{g_0}$ and $\abs{g_1}$, go to the larger one, and continue with $x_2$. After $n$ rounds all variables are fixed, and the sign is $(-1)^{f(x)}$ for one known $x$.
-
-\step{5} We used about $2n$ probabilities and simple arithmetic. An efficient strong simulator would therefore solve a \#P-hard problem.
+Altogether we used about $2n$ probabilities and simple arithmetic. An efficient strong simulator would therefore solve a \#P-hard problem.
 \end{proof}
 
 \keeplines{6}
 \lstinputlisting[caption={Counting with one amplitude (from \texttt{10\_complexity.py}).},label=lst:counting]{listings/counting.py}
 
-The code contracts the network and finds the correct numbers. For example, for a random polynomial with 24 terms in 12 variables both brute force and the amplitude give 2032. For quadratic $f$ the circuit is Clifford. Theorem~\ref{thm:gk} then gives the probabilities, Step 4 above gives the sign, and counting is easy. A single type of gate, $CCZ$, separates easy from hard.
+The code contracts the network and finds the correct numbers. For example, for a random polynomial with 24 terms in 12 variables both brute force and the amplitude give 2032. For quadratic $f$ the circuit is Clifford. Theorem~\ref{thm:gk} then gives the probabilities, the argument at the end of the proof gives the sign, and counting is easy. A single type of gate, $CCZ$, separates easy from hard.
 
 It is important to read Theorem~\ref{thm:count} correctly. It does \emph{not} show that quantum computers are powerful, because a quantum computer cannot solve this task either. To see the amplitude it would have to repeat the experiment about $4^{n}$ times. Comparing a quantum device that samples with a classical program that computes exact probabilities is unfair to the classical side. The fair comparison is weak simulation.
 
@@ -92,15 +85,11 @@ Suppose a classical computer could sample efficiently from the output distributi
 The \emph{polynomial hierarchy} is an infinite tower of classes above P and NP. That it does not collapse is a widely believed generalization of $\mathrm P\ne\mathrm{NP}$.
 
 \begin{proof}[Sketch of the proof]
-(An outline; the details are in the references.)\ \idea Give both kinds of computers the same unphysical power and see that they would become equally strong, which is not believed.
+We only outline the argument; the details are in the references. The idea is to give both kinds of computers the same unphysical power and to see that they would become equally strong, which is not believed. This power is \emph{postselection}: we may discard all runs in which certain bits do not have a wanted value, however rare it is.
 
-\step{1} \emph{Postselection} means discarding all runs in which certain bits do not have a wanted value, however rare it is.
+Quantum computers with postselection solve exactly the problems in the class PP, which is essentially as strong as counting~\cite{postbqp}. By a theorem of Toda, the whole hierarchy lies in $\mathrm P^{\mathrm{PP}}$. Classical randomized computers with postselection, in contrast, stay within the third level of the hierarchy.
 
-\step{2} Quantum computers with postselection solve exactly the problems in the class PP, which is essentially as strong as counting~\cite{postbqp}. By a theorem of Toda, the whole hierarchy lies in $\mathrm P^{\mathrm{PP}}$.
-
-\step{3} Classical randomized computers with postselection stay within the third level of the hierarchy.
-
-\step{4} A classical sampler with multiplicative precision $c$ would change the conditional probabilities used in postselection by at most a factor $c^{2}<2$. This is small enough to keep ``yes'' and ``no'' apart. So the classes of Steps 2 and 3 would be equal, and the hierarchy would lie in its third level.
+Now suppose that the classical sampler of the theorem exists. Its multiplicative precision $c$ would change the conditional probabilities used in postselection by at most a factor $c^{2}<2$. This is small enough to keep ``yes'' and ``no'' apart. So quantum and classical computers with postselection would be equally strong, and the hierarchy would lie in its third level.
 \end{proof}
 
 Surprisingly, full quantum power is not required. The theorem holds for very restricted circuits, such as commuting (IQP) circuits~\cite{bjs} or circuits of small constant depth~\cite{terhalDepth}. But real devices do not reach multiplicative precision. For a constant \emph{additive} error in the total distribution, the argument needs further assumptions about the \emph{typical} circuit~\cite{aaronsonArkhipov,bremner}. And hard worst cases do not exclude easy typical ones: there are

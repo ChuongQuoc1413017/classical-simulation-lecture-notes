@@ -44,13 +44,11 @@ The state-vector method is one particular order: first all inputs, then gate aft
 \begin{byhand}{contracting six tensors}
 \textbf{Prepare the tensors.} The left $H$ on $\ket0$ gives the vector $h=\frac1{\sqrt2}(1,1)$. On the right, $\bra0H$ is again $h$ on qubits 2 and 3, and $\bra0HT$ is $a=\frac1{\sqrt2}(1,\omega)$ on qubit 1. A CNOT whose target starts in $\ket0$ copies the control bit: its tensor $C_{ijk}$ is 1 if its three indices are equal, and 0 otherwise. The network has six tensors: $h$, $C$, $C$, $a$, $h$, $h$.
 
-\textbf{Step 1.} Contract the left $h$ with the first copy tensor: $M_{ij}=\sum_kC_{ijk}h_k$ gives $M=\frac1{\sqrt2}\begin{pmatrix}1&0\\0&1\end{pmatrix}$.
+First contract the left $h$ with the first copy tensor: $M_{ij}=\sum_kC_{ijk}h_k$ gives $M=\frac1{\sqrt2}\begin{pmatrix}1&0\\0&1\end{pmatrix}$.
 
-\textbf{Step 2.} Contract the second copy tensor with the two vectors $h$ on its right: $u_j=\sum_{kl}C_{jkl}h_kh_l=h_jh_j$ gives $u=\frac12(1,1)$.
+Next contract the second copy tensor with the two vectors $h$ on its right: $u_j=\sum_{kl}C_{jkl}h_kh_l=h_jh_j$ gives $u=\frac12(1,1)$.
 
-\textbf{Step 3.} $v=Mu=\frac1{2\sqrt2}(1,1)$.
-
-\textbf{Step 4.} Contract with $a$: $\frac1{2\sqrt2}\cdot\frac1{\sqrt2}(1+\omega)=\frac{1+\omega}4$.
+Now two merges remain. The first gives $v=Mu=\frac1{2\sqrt2}(1,1)$, and the contraction with $a$ gives the number $\frac1{2\sqrt2}\cdot\frac1{\sqrt2}(1+\omega)=\frac{1+\omega}4$.
 
 This is the known amplitude, and no tensor had more than 3 indices. If the chain of CNOT gates had 100 qubits, each further qubit would only add one copy tensor and one vector $h$, and the same steps would still need only tensors with at most 3 indices. The state vector would have $2^{100}$ entries. The two terms of the last sum are the two paths of Figure~\ref{fig:expaths}: contraction adds paths early instead of following each to the end.
 \end{byhand}
@@ -84,9 +82,7 @@ $S\le\log_2\chi$. So a state with entropy $S$ at a cut needs at least $\chi\ge2^
 \end{proposition}
 
 \begin{proof}
-\idea For a concave function, the average of the values is at most the value at the average.
-
-The numbers $s_k^{2}>0$ are probabilities, because they add up to 1. The logarithm is concave. Therefore
+For a concave function, the average of the values is at most the value at the average. The logarithm is concave, and the numbers $s_k^{2}>0$ are probabilities, because they add up to 1. Therefore
 \begin{equation}
   S=\sum_{k=1}^{\chi}s_k^{2}\,\log_2\frac1{s_k^{2}}\le\log_2\Bigl(\sum_{k=1}^{\chi}s_k^{2}\cdot\frac1{s_k^{2}}\Bigr)=\log_2\chi .
 \end{equation}
@@ -111,16 +107,13 @@ Let $\chi'<\chi$ and $\epsilon=\sum_{k>\chi'}s_k^{2}$. Every normalized state $\
 \end{theorem}
 
 \begin{proof}
-\idea A state of rank $\chi'$ ``sees'' only $\chi'$ directions of the left half. The best choice is the $\chi'$ most important ones.
-
-\step{1} Let $\Pi$ be the projector on the span of the left Schmidt vectors of $\ket\phi$. Its rank is at most $\chi'$, and $\Pi\ket\phi=\ket\phi$. By the Cauchy--Schwarz inequality
+A state of rank $\chi'$ ``sees'' only $\chi'$ directions of the left half, and the best choice is the $\chi'$ most important ones. To make this precise, let $\Pi$ be the projector on the span of the left Schmidt vectors of $\ket\phi$. Its rank is at most $\chi'$, and $\Pi\ket\phi=\ket\phi$. By the Cauchy--Schwarz inequality
 \begin{equation}
   \abs{\braket\phi\psi}^{2}=\abs{\bra\phi\Pi\ket\psi}^{2}\le\bra\psi\Pi\ket\psi=\sum_ks_k^{2}w_k,\qquad w_k=\bra{l_k}\Pi\ket{l_k}.
 \end{equation}
+The weights satisfy $0\le w_k\le1$ and $\sum_kw_k\le\Tr\Pi\le\chi'$. In other words, we may distribute a total weight of at most $\chi'$, with at most 1 per term. Moving weight from a smaller to a larger $s_k^{2}$ never lowers the sum, so it is largest if the $\chi'$ largest $s_k^{2}$ receive the full weight 1. Hence the sum is at most $\sum_{k\le\chi'}s_k^{2}=1-\epsilon$.
 
-\step{2} The weights satisfy $0\le w_k\le1$ and $\sum_kw_k\le\Tr\Pi\le\chi'$. We have a total weight of at most $\chi'$ to distribute, at most 1 per term. The sum is largest if the full weight 1 is given to the $\chi'$ largest $s_k^{2}$: moving weight from a smaller to a larger $s_k^{2}$ never lowers it. So the sum is at most $\sum_{k\le\chi'}s_k^{2}=1-\epsilon$.
-
-\step{3} The truncated state is $\ket{\psi'}=\frac1{\sqrt{1-\epsilon}}\sum_{k\le\chi'}s_k\ket{l_k}\ket{r_k}$. Its overlap is $\braket{\psi'}\psi=\frac{1-\epsilon}{\sqrt{1-\epsilon}}=\sqrt{1-\epsilon}$. The bound is reached.
+The truncated state $\ket{\psi'}=\frac1{\sqrt{1-\epsilon}}\sum_{k\le\chi'}s_k\ket{l_k}\ket{r_k}$ reaches this bound, because its overlap is $\braket{\psi'}\psi=\frac{1-\epsilon}{\sqrt{1-\epsilon}}=\sqrt{1-\epsilon}$.
 \end{proof}
 
 The simulation is therefore simple: apply a gate, decompose, throw away small $s_k$, repeat~\cite{vidalTime}. The discarded weight $\epsilon$ is known at every step, so the method reports its own error. Multiplying the factors $1-\epsilon$ of all steps gives a surprisingly good estimate of the final fidelity~\cite{zhou}.
