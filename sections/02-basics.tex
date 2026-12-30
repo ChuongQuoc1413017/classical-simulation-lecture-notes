@@ -1,0 +1,91 @@
+\keeplines{10}
+\section{What does ``simulate'' mean?}\label{sec:basics}
+
+\subsection{States, gates, measurements}
+
+A state of $n$ qubits is a unit vector
+\begin{equation}
+  \ket\psi=\sum_{b\in\{0,1\}^{n}}\psi_b\ket b,\qquad \sum_b\abs{\psi_b}^{2}=1 .
+\end{equation}
+The complex numbers $\psi_b$ are the \emph{amplitudes}. A circuit is a sequence of unitary gates, each acting on one or two qubits. Measuring all qubits gives the bit string $b$ with probability $\abs{\psi_b}^{2}$. The expectation value of an observable $O$ is $\bra\psi O\ket\psi$. We use the Pauli matrices $X,Y,Z$, the rotations
+\begin{equation}\label{eq:rotation}
+  R_P(\theta)=e^{-i\theta P/2}=\cos\tfrac\theta2\,\Id-i\sin\tfrac\theta2\,P\qquad(P^{2}=\Id),
+\end{equation}
+and the gates
+\begin{equation}
+  H=\frac{X+Z}{\sqrt2},\qquad S=\begin{pmatrix}1&0\\0&i\end{pmatrix},\qquad T=\begin{pmatrix}1&0\\0&e^{i\pi/4}\end{pmatrix},\qquad CZ=\diag(1,1,1,-1),
+\end{equation}
+together with CNOT, which flips the second qubit if the first is 1. A \emph{Pauli word} is a tensor product of matrices from $\{\Id,X,Y,Z\}$. Its \emph{weight} is the number of factors different from $\Id$.
+
+\subsection{Three tasks of different difficulty}
+
+A quantum computer does not print amplitudes. It returns samples, from which we can estimate probabilities and expectation values. We must therefore say which task the classical computer should solve.
+
+\begin{definition}[Strong simulation, weak simulation, estimation]\label{def:tasks}
+Let a circuit $U$ on $n$ qubits start in $\ket{0^{n}}$.
+\begin{itemize}
+  \item \textbf{Strong simulation:} compute an output probability $\abs{\bra bU\ket{0^{n}}}^{2}$ to high precision.
+  \item \textbf{Weak simulation:} produce random bit strings with the same distribution as the circuit, or one close to it.
+  \item \textbf{Estimation:} compute $\bra{0^{n}}U^{\dagger}OU\ket{0^{n}}$ up to a given additive error $\epsilon$.
+\end{itemize}
+\end{definition}
+
+A quantum computer itself can do only the last two. Strong simulation asks for more than nature provides, and we will see in Section~\ref{sec:complexity} that it is much harder. If all marginal probabilities can be computed, then one can also sample: draw the first bit, then the second given the first, and so on.
+A method is called \emph{efficient} if its cost grows at most polynomially in the number of qubits and gates.
+
+\subsection{Two pictures}
+
+The expectation value can be read in two ways (Figure~\ref{fig:pictures}):
+\begin{equation}
+  \underbrace{\bigl(\bra{0^{n}}U^{\dagger}\bigr)\,O\,\bigl(U\ket{0^{n}}\bigr)}_{\text{Schr\"odinger: evolve the state}}=\underbrace{\bra{0^{n}}\,\bigl(U^{\dagger}OU\bigr)\,\ket{0^{n}}}_{\text{Heisenberg: evolve the observable}} .
+\end{equation}
+Both are correct, but a classical computer may find one much cheaper. The Heisenberg picture has an immediate benefit.
+
+\begin{figure}[!htb]
+  \centering
+  \begin{minipage}[c]{.58\textwidth}\centering\includegraphics[width=\textwidth]{two-pictures}\end{minipage}\hfill
+  \begin{minipage}[c]{.38\textwidth}\centering\includegraphics[width=\textwidth]{causal-cone}\end{minipage}
+  \caption{Left: two ways to compute the same number. Right: only the shaded gates can influence the measurement of $O$.}
+  \label{fig:pictures}
+\end{figure}
+
+\begin{proposition}[Causal cone]\label{prop:cone}
+Go through the circuit from the last gate to the first and keep a set $C$ of qubits. At the start, $C$ contains the qubits of $O$. If a gate touches $C$, keep the gate and add its qubits to $C$. If not, delete the gate. The remaining circuit gives the same value of $\bra\psi O\ket\psi$.
+
+On a line, let each layer consist of gates on separate pairs of neighbours. After $D$ layers, a single-qubit observable depends on at most $2D$ qubits.
+\end{proposition}
+
+\begin{proof}
+\idea A gate and its inverse cancel if nothing stands between them.
+
+\step{1} In the Heisenberg picture each gate $G$ replaces the current observable $O'$ by $G^{\dagger}O'G$, beginning with the last gate. The observable $O'$ acts only on qubits in $C$.
+
+\step{2} If $G$ touches no qubit of $C$, it commutes with $O'$. Then $G^{\dagger}O'G=G^{\dagger}G\,O'=O'$, and $G$ has no effect.
+
+\step{3} If $G$ touches $C$, the new observable acts on the qubits of $C$ and of $G$. This is the rule for enlarging $C$.
+
+\step{4} (Counting.) On a line $C$ is an interval. In one layer at most one gate crosses each end of the interval, so $C$ grows by at most one qubit per side. The first layer turns 1 qubit into at most 2, and each of the other $D-1$ layers adds at most 2. The total is $2+2(D-1)=2D$.
+\end{proof}
+
+For shallow circuits, local expectation values are thus easy for any number of qubits.
+
+\subsection{A common example}\label{sec:example}
+
+The best way to understand a method is to carry it out once with pencil and paper. Each of the following sections contains a recipe (violet box) and an example worked by hand (green box). Whenever possible we use the same small circuit (Figure~\ref{fig:excircuit}): three qubits start in $\ket{000}$ and pass through $H_1$, CNOT$_{12}$, CNOT$_{23}$, $T_1$, and finally $H_1$, $H_2$, $H_3$. The index is the qubit, and in CNOT$_{12}$ qubit 1 controls qubit 2. We write
+\begin{equation}
+  \omega=e^{i\pi/4}=\frac{1+i}{\sqrt2}
+\end{equation}
+for the phase of the $T$ gate. The question is always the same: what is $\langle Z_1Z_2Z_3\rangle$, or the amplitude of $000$?
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=.6\textwidth]{ex-circuit}
+  \caption{The common example. The answer will be $\langle Z_1Z_2Z_3\rangle=1/\sqrt2$.}
+  \label{fig:excircuit}
+\end{figure}
+
+All numbers in the green boxes are checked by the notebook \texttt{11\_by\_hand}.
+
+\begin{exercise}
+Show that $\ket{\mathrm{GHZ}}=\frac1{\sqrt2}(\ket{0^{n}}+\ket{1^{n}})$ is prepared by one $H$ and $n-1$ CNOT gates. Which gates lie in the causal cone of $Z$ on the first qubit? Which lie in that of $X^{\otimes n}$?
+\end{exercise}

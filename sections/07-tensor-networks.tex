@@ -1,0 +1,195 @@
+\keeplines{10}
+\section{Tensor networks}\label{sec:tn}
+
+\subsection{Circuits are networks}\label{sec:network}
+
+A \emph{tensor} is an array with several indices: a vector has one, a matrix two, a two-qubit gate four. In pictures a tensor is a box and an index is a line. A line that connects two boxes is summed over (Figure~\ref{fig:gate}). With this notation a circuit diagram \emph{is} a formula. If we close it with $\ket0$ on the left and $\bra{b_j}$ on the right, no line remains open, and the network represents one number: the amplitude $\bra bU\ket{0^{n}}$.
+
+To compute it we contract the tensors pair by pair. The result does not depend on the order. The cost does, and dramatically.
+
+\begin{proposition}[Cost of a contraction]
+Let all indices take two values, and let two tensors have $a$ and $b$ indices, of which $s$ are shared. Contracting them costs $2^{a+b-s}$ multiplications, and the result has $2^{a+b-2s}$ entries.
+\end{proposition}
+
+\begin{proof}
+After summing over the shared indices, $a-s$ indices of the first tensor and $b-s$ of the second remain open. This gives $2^{(a-s)+(b-s)}$ entries. Each entry is a sum over the $2^{s}$ values of the shared indices, with one multiplication per term: $2^{a+b-2s}\cdot2^{s}=2^{a+b-s}$.
+\end{proof}
+
+The state-vector method is one particular order: first all inputs, then gate after gate. Sum over paths is another. Usually neither is best. Finding the optimal order is itself a hard problem, but good heuristics exist~\cite{gray}. Our code uses the simplest: always merge the pair that adds the least memory, repeat this with some randomness, and keep the cheapest plan.
+
+\begin{steps}{tensor network contraction}
+\begin{enumerate}
+  \item Draw the circuit. Replace every input by a vector, every gate by a tensor, and every output by a vector $\bra{b_j}$. For an expectation value draw the circuit, the observable, and the reversed circuit.
+  \item Remove what cancels: gates outside the causal cone.
+  \item Merge small tensors into their neighbours. One-qubit gates can always be absorbed without creating a larger tensor.
+  \item Choose the pair whose contraction gives the smallest result. Sum over the shared indices and replace the pair by the result.
+  \item Repeat until one number is left. The largest tensor on the way determines the memory.
+\end{enumerate}
+\end{steps}
+
+\keeplines{6}
+\lstinputlisting[caption={From a circuit to a network, restricted to the causal cone if we wish.},label=lst:network]{listings/network.py}
+
+\keeplines{6}
+\lstinputlisting[caption={Planning and performing a contraction. Planning needs only the labels, so costs can be predicted for networks that are far too large to contract.},label=lst:contraction]{listings/contraction.py}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=.95\textwidth]{ex-contraction}
+  \caption{Contracting the amplitude $\bra{000}U\ket{000}$ of the common example. Black dots are copy tensors.}
+  \label{fig:excontraction}
+\end{figure}
+
+\keeplines{8}
+\begin{byhand}{contracting six tensors}
+\textbf{Prepare the tensors.} The left $H$ on $\ket0$ gives the vector $h=\frac1{\sqrt2}(1,1)$. On the right, $\bra0H$ is again $h$ on qubits 2 and 3, and $\bra0HT$ is $a=\frac1{\sqrt2}(1,\omega)$ on qubit 1. A CNOT whose target starts in $\ket0$ copies the control bit: its tensor $C_{ijk}$ is 1 if its three indices are equal, and 0 otherwise. The network has six tensors: $h$, $C$, $C$, $a$, $h$, $h$.
+
+\textbf{Step 1.} Contract the left $h$ with the first copy tensor: $M_{ij}=\sum_kC_{ijk}h_k$ gives $M=\frac1{\sqrt2}\begin{pmatrix}1&0\\0&1\end{pmatrix}$.
+
+\textbf{Step 2.} Contract the second copy tensor with the two vectors $h$ on its right: $u_j=\sum_{kl}C_{jkl}h_kh_l=h_jh_j$ gives $u=\frac12(1,1)$.
+
+\textbf{Step 3.} $v=Mu=\frac1{2\sqrt2}(1,1)$.
+
+\textbf{Step 4.} Contract with $a$: $\frac1{2\sqrt2}\cdot\frac1{\sqrt2}(1+\omega)=\frac{1+\omega}4$.
+
+This is the known amplitude, and no tensor had more than 3 indices. If the chain of CNOT gates had 100 qubits, each further qubit would only add one copy tensor and one vector $h$, and the same steps would still need only tensors with at most 3 indices. The state vector would have $2^{100}$ entries. The two terms of the last sum are the two paths of Figure~\ref{fig:expaths}: contraction adds paths early instead of following each to the end.
+\end{byhand}
+
+How small can the largest tensor be? Markov and Shi~\cite{markov} showed that the answer is governed by the \emph{treewidth} $w$ of the network, a number that measures how far a graph is from being a tree: a circuit with $m$ gates can be simulated in time $m^{O(1)}2^{O(w)}$. A chain or a tree is easy. A dense two-dimensional or
+three-dimensional network is not.
+
+\paragraph{Experiment} For a circuit of depth 6 on a $4\times4$ grid, the state-vector order needs a tensor with $2^{16}$ entries and $2^{23.4}$ multiplications. The greedy order needs $2^{8}$ and $2^{13.2}$, a thousand times fewer operations for the same number. A random circuit of depth 4 on a $10\times10$ grid, with 180 gates, takes a few seconds, and no tensor has more than
+$2^{10}$ entries. The probability of the outcome $0^{100}$ is $2.2\times10^{-33}$. Figure~\ref{fig:network} (left) shows where this ends: the largest tensor grows exponentially with depth until it reaches the size of the state vector.
+
+\paragraph{Slicing} If memory is short, fix the values of $k$ indices. This gives $2^{k}$ smaller networks, whose results are added. They are independent and can run on different computers. In Figure~\ref{fig:network} (right), two sliced indices reduce the memory by a factor of 4 and increase the total work only by a factor of about 2. After that the largest tensor is not reduced any further. Slicing made the large supercomputer simulations of
+Section~\ref{sec:race} possible.
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=.94\textwidth]{exp-network}
+  \caption{Left: size of the largest tensor for random circuits on square grids; dotted lines mark the state vector. Right: memory and work when indices are sliced.}
+  \label{fig:network}
+\end{figure}
+
+\subsection{Matrix product states}
+
+So far we compressed nothing: contraction is exact. For states with little entanglement we can also \emph{approximate}. Cut the chain of qubits into a left part $L$ and a right part $R$, and regard $\psi_{lr}$ as a matrix. Its singular value decomposition gives
+\begin{equation}\label{eq:schmidt}
+  \ket\psi=\sum_{k=1}^{\chi}s_k\ket{l_k}\ket{r_k},\qquad s_1\ge s_2\ge\dots>0,\qquad\sum_ks_k^{2}=1,
+\end{equation}
+with orthonormal vectors $\ket{l_k}$ and $\ket{r_k}$. This is the \emph{Schmidt decomposition}. The number $\chi$ of terms is the \emph{Schmidt rank}. It is 1 for a product state and at most $2^{\min(\abs L,\abs R)}$. The \emph{entanglement entropy} is $S=-\sum_ks_k^{2}\log_2s_k^{2}$.
+
+\begin{proposition}\label{prop:entropy}
+$S\le\log_2\chi$. So a state with entropy $S$ at a cut needs at least $\chi\ge2^{S}$ terms there.
+\end{proposition}
+
+\begin{proof}
+\idea For a concave function, the average of the values is at most the value at the average.
+
+The numbers $s_k^{2}>0$ are probabilities, because they add up to 1. The logarithm is concave. Therefore
+\begin{equation}
+  S=\sum_{k=1}^{\chi}s_k^{2}\,\log_2\frac1{s_k^{2}}\le\log_2\Bigl(\sum_{k=1}^{\chi}s_k^{2}\cdot\frac1{s_k^{2}}\Bigr)=\log_2\chi .
+\end{equation}
+Equality holds if all $s_k$ are equal, as for the GHZ state.
+\end{proof}
+
+Repeating the decomposition at every cut turns the state into a chain of small tensors, a \emph{matrix product state} (MPS)~\cite{vidal,schollwock,orus} (Figure~\ref{fig:mps}):
+\begin{equation}
+  \psi_{b_1b_2\dots b_n}=A_1^{b_1}A_2^{b_2}\cdots A_n^{b_n}\qquad\text{(a product of matrices of size at most $\chi\times\chi$)}.
+\end{equation}
+Instead of $2^{n}$ we store about $2n\chi^{2}$ numbers. A gate on neighbouring qubits changes only two tensors, at cost $O(\chi^{3})$. It can increase the Schmidt rank at its bond by a factor of at most 4, because a two-qubit gate is a sum of at most four products $V_k\otimes W_k$. In a brick pattern each cut is crossed by a gate only in every second layer. So after $D$ layers $\chi\le4^{\lceil D/2\rceil}$: shallow circuits in one dimension are easy.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=.82\textwidth]{mps}
+  \caption{A matrix product state. Vertical lines are qubits. Horizontal lines are bonds of dimension at most $\chi$.}
+  \label{fig:mps}
+\end{figure}
+
+\begin{theorem}[Optimal truncation]\label{thm:truncation}
+Let $\chi'<\chi$ and $\epsilon=\sum_{k>\chi'}s_k^{2}$. Every normalized state $\ket\phi$ with Schmidt rank at most $\chi'$ at the cut satisfies $\abs{\braket\phi\psi}^{2}\le1-\epsilon$. Equality is reached by keeping the $\chi'$ largest $s_k$ in~\eqref{eq:schmidt} and normalizing.
+\end{theorem}
+
+\begin{proof}
+\idea A state of rank $\chi'$ ``sees'' only $\chi'$ directions of the left half. The best choice is the $\chi'$ most important ones.
+
+\step{1} Let $\Pi$ be the projector on the span of the left Schmidt vectors of $\ket\phi$. Its rank is at most $\chi'$, and $\Pi\ket\phi=\ket\phi$. By the Cauchy--Schwarz inequality
+\begin{equation}
+  \abs{\braket\phi\psi}^{2}=\abs{\bra\phi\Pi\ket\psi}^{2}\le\bra\psi\Pi\ket\psi=\sum_ks_k^{2}w_k,\qquad w_k=\bra{l_k}\Pi\ket{l_k}.
+\end{equation}
+
+\step{2} The weights satisfy $0\le w_k\le1$ and $\sum_kw_k\le\Tr\Pi\le\chi'$. We have a total weight of at most $\chi'$ to distribute, at most 1 per term. The sum is largest if the full weight 1 is given to the $\chi'$ largest $s_k^{2}$: moving weight from a smaller to a larger $s_k^{2}$ never lowers it. So the sum is at most $\sum_{k\le\chi'}s_k^{2}=1-\epsilon$.
+
+\step{3} The truncated state is $\ket{\psi'}=\frac1{\sqrt{1-\epsilon}}\sum_{k\le\chi'}s_k\ket{l_k}\ket{r_k}$. Its overlap is $\braket{\psi'}\psi=\frac{1-\epsilon}{\sqrt{1-\epsilon}}=\sqrt{1-\epsilon}$. The bound is reached.
+\end{proof}
+
+The simulation is therefore simple: apply a gate, decompose, throw away small $s_k$, repeat~\cite{vidalTime}. The discarded weight $\epsilon$ is known at every step, so the method reports its own error. Multiplying the factors $1-\epsilon$ of all steps gives a surprisingly good estimate of the final fidelity~\cite{zhou}.
+
+\begin{steps}{matrix product states}
+\begin{enumerate}
+  \item Start with a product state. Every tensor $A_i$ is a vector and every bond has dimension 1.
+  \item For a one-qubit gate, multiply the vertical index of one tensor.
+  \item For a two-qubit gate, merge the two tensors into one matrix $\Theta$ and apply the gate. Rows are labelled by (left bond, qubit $i$), columns by (qubit $i+1$, right bond).
+  \item Compute the singular values $s_1\ge s_2\ge\dots$ of $\Theta$.
+  \item Keep the largest $\chi$ of them and add the squares of the others to the error. Rescale the rest so that $\sum_ks_k^{2}=1$.
+  \item Split $\Theta$ again into two tensors.
+  \item If two qubits are not neighbours, move them together with SWAP gates first.
+\end{enumerate}
+\end{steps}
+
+\keeplines{6}
+\lstinputlisting[caption={Matrix product states. The \emph{center} is kept at the position of the gate, which makes the truncation of Theorem~\ref{thm:truncation} optimal for the whole state.},label=lst:mps]{listings/mps.py}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=.95\textwidth]{ex-mps-steps}
+  \caption{A two-qubit gate on a matrix product state.}
+  \label{fig:exmpssteps}
+\end{figure}
+
+\begin{byhand}{an MPS of three qubits}
+Rotate qubit 1 to $0.8\ket0+0.6\ket1$ and apply CNOT$_{12}$ and CNOT$_{23}$.
+
+\textbf{First gate.} Merge $A_1$ and $A_2$. After CNOT$_{12}$ the two qubits are in $0.8\ket{00}+0.6\ket{11}$, that is, $\Theta=\begin{pmatrix}0.8&0\\0&0.6\end{pmatrix}$ (row: qubit 1, column: qubit 2). The singular values are $s=(0.8,0.6)$, and the bond between qubits 1 and 2 grows to dimension 2.
+
+\textbf{Second gate.} Merge $A_2$ and $A_3$ and apply CNOT$_{23}$. The bond between 2 and 3 also gets $s=(0.8,0.6)$. The state is $0.8\ket{000}+0.6\ket{111}$. One way to write its matrices is
+\[
+\begin{gathered}
+  A_1^{0}=\begin{pmatrix}1&0\end{pmatrix},\quad A_1^{1}=\begin{pmatrix}0&1\end{pmatrix},\quad A_2^{0}=\begin{pmatrix}0.8&0\\0&0\end{pmatrix},\quad A_2^{1}=\begin{pmatrix}0&0\\0&0.6\end{pmatrix},\\
+  A_3^{0}=\begin{pmatrix}1\\0\end{pmatrix},\quad A_3^{1}=\begin{pmatrix}0\\1\end{pmatrix}.
+\end{gathered}
+\]
+Check: $\psi_{000}=A_1^{0}A_2^{0}A_3^{0}=0.8$, $\psi_{111}=0.6$, and for example $\psi_{010}=A_1^{0}A_2^{1}A_3^{0}=0$.
+
+\textbf{Entanglement.} At each cut $S=-0.64\log_20.64-0.36\log_20.36=0.94$ bits, close to the maximum of 1 for $\chi=2$.
+
+\textbf{Truncate to $\chi=1$.} Drop $s_2=0.6$ at the first bond. The discarded weight is $\epsilon=0.36$. After rescaling, the state is $\ket{000}$, and the second bond has nothing left to discard. The fidelity with the true state is $0.8^{2}=0.64=1-\epsilon$, as Theorem~\ref{thm:truncation} states.
+
+For the common example the same steps give $s=(\frac1{\sqrt2},\frac1{\sqrt2})$ at both cuts. No singular value is small, and nothing can be dropped cheaply.
+\end{byhand}
+
+\paragraph{Experiments} Figure~\ref{fig:expmps} shows three. Left: entropy grows steadily with depth, quickly for random gates and slowly for gates close to the identity. By Proposition~\ref{prop:entropy} a steady growth of $S$ means an \emph{exponential} growth of $\chi$. Middle: for a random circuit on 14 qubits, the product of the factors $1-\epsilon$ predicts the true fidelity well; at $\chi=32$ they are $0.910$ and $0.909$.
+Right: a chain of 60 qubits evolves under~\eqref{eq:ising} with $J=1,h=0.5,g=0$. No state vector could check this, but the exact method of Section~\ref{sec:fermions} can. For each $\chi$ the result is nearly perfect up to a certain time and then fails quickly. Doubling $\chi$ buys only a constant amount of additional time. This \emph{entanglement barrier} limits all simulations of this kind.
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=\textwidth]{exp-mps}
+  \caption{Left: entanglement entropy in the middle of 14 qubits. Middle: fidelity of truncated simulations. Right: error of $\langle X\rangle$ in the middle of 60 qubits, relative to the exact solution.}
+  \label{fig:expmps}
+\end{figure}
+
+\subsection{Why matrix product states work for ground states, and beyond one dimension}
+
+In a typical quantum state the entropy is proportional to the \emph{volume} of the smaller part. Ground states of physical systems with an energy gap and short-range interactions are different. In one dimension their entropy is bounded by a constant, however long the chain is (Hastings~\cite{hastings}). This is an \emph{area law}~\cite{eisert}. It explains the success of the density-matrix renormalization group~\cite{white}, which searches for the best MPS and has been
+the standard method for one-dimensional materials for thirty years.
+
+On a two-dimensional lattice the boundary of a region grows with its size, and an MPS needs a bond dimension that is exponential in the width. Networks shaped like the lattice (called PEPS) capture the area law, but contracting them exactly is a \#P-complete problem~\cite{schuch}. In practice one contracts approximately. A fast approximation is \emph{belief propagation}, which treats the surroundings of each tensor as if the lattice were a tree. It works
+very well when loops are unimportant, and we will meet it in Section~\ref{sec:race}.
+
+\begin{exercise}
+Find $\chi$ and $S$ for the GHZ state at every cut, and write it as an MPS. Compare with a state of $n/2$ Bell pairs, first between neighbours, then between qubits $j$ and $n+1-j$.
+\end{exercise}
+
+\begin{exercise}
+In the network of Figure~\ref{fig:pictures} (right), every gate outside the cone cancels against its inverse. Draw the network for $\bra\psi O\ket\psi$ and show this graphically.
+\end{exercise}

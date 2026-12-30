@@ -1,0 +1,94 @@
+\keeplines{10}
+\section{Noise: density matrices and quantum trajectories}\label{sec:noise}
+
+Real qubits interact with their surroundings. Their state is then a density matrix $\rho$, and noise is a \emph{quantum channel}
+\begin{equation}
+  \mathcal E(\rho)=\sum_jK_j\rho K_j^{\dagger},\qquad\sum_jK_j^{\dagger}K_j=\Id .
+\end{equation}
+
+\begin{example}[Amplitude damping]
+An excited qubit decays with probability $\gamma$:
+$K_0=\begin{pmatrix}1&0\\0&\sqrt{1-\gamma}\end{pmatrix}$ and $K_1=\begin{pmatrix}0&\sqrt\gamma\\0&0\end{pmatrix}$.
+\end{example}
+
+The matrix $\rho$ has $4^{n}$ entries. Simulating $n$ noisy qubits exactly costs as much memory as $2n$ perfect ones. Indeed the code treats $\rho$ as a state vector with $2n$ axes. There is a cheaper way, developed in quantum optics~\cite{dalibard,plenio}: replace the density matrix by many random pure states (Figure~\ref{fig:trajectories}).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=.5\textwidth]{trajectories}
+  \caption{Quantum trajectories: a noisy evolution as an average over random histories of pure states.}
+  \label{fig:trajectories}
+\end{figure}
+
+\begin{theorem}[Quantum trajectories]\label{thm:jumps}
+Given $\ket\psi$, choose $j$ with probability $p_j=\norm{K_j\ket\psi}^{2}$ and set $\ket{\psi_j}=K_j\ket\psi/\sqrt{p_j}$. Then $\sum_jp_j=1$, and the average of $\proj{\psi_j}$ is $\mathcal E(\proj\psi)$. If this rule is used for every channel of a noisy circuit, the average of the final states is the exact final density matrix.
+\end{theorem}
+
+\begin{proof}
+\idea The probability $p_j$ cancels exactly the normalization of the state.
+
+\step{1} The probabilities add up to 1, because $\sum_jK_j^{\dagger}K_j=\Id$:
+\begin{equation}
+  \sum_jp_j=\sum_j\bra\psi K_j^{\dagger}K_j\ket\psi=\braket\psi\psi=1 .
+\end{equation}
+
+\step{2} One channel. Branches with $p_j=0$ are never chosen. The average is
+\begin{equation}
+  \sum_jp_j\,\frac{K_j\proj\psi K_j^{\dagger}}{p_j}=\sum_jK_j\proj\psi K_j^{\dagger}=\mathcal E(\proj\psi).
+\end{equation}
+
+\step{3} Many channels. Suppose that before some gate or channel the random states $\ket\phi$ have the average $\rho$. A gate gives the average $U\rho U^{\dagger}$. A channel gives, by Step 2 for each $\ket\phi$, the average of $\mathcal E(\proj\phi)$. Since $\mathcal E$ is linear, this is $\mathcal E(\rho)$. So the average stays correct from the first step to the last.
+\end{proof}
+
+For an observable, averaging $K$ trajectories gives an estimate with standard error $\sigma/\sqrt K$, where $\sigma$ is the spread of the values $\bra{\psi}O\ket\psi$ between trajectories. We trade the factor $2^{n}$ in memory for a statistical error.
+
+\begin{steps}{quantum trajectories}
+\begin{enumerate}
+  \item Start with a pure state and apply the gates as usual.
+  \item At each noisy place compute $K_j\ket\psi$ for all $j$ and the probabilities $p_j=\norm{K_j\ket\psi}^{2}$. They add up to 1.
+  \item Draw one $j$ at random with these probabilities. Replace the state by $K_j\ket\psi/\sqrt{p_j}$.
+  \item At the end compute $\bra\psi O\ket\psi$ and write it down.
+  \item Repeat steps 1--4 many times with new random numbers. Report the average, and the standard deviation divided by $\sqrt K$ as its error.
+\end{enumerate}
+\end{steps}
+
+\keeplines{6}
+\lstinputlisting[caption={A noise channel, applied exactly and as a random jump.},label=lst:noise]{listings/noise.py}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=.85\textwidth]{ex-jump}
+  \caption{Amplitude damping on three qubits. The possible histories are grouped by the number of qubits that decay.}
+  \label{fig:exjump}
+\end{figure}
+
+\begin{byhand}{three qubits that may decay}
+Let $\ket\psi=0.6\ket{000}+0.8\ket{111}$. Each qubit passes through amplitude damping with $\gamma=\frac14$. We want $\langle Z_1+Z_2+Z_3\rangle$.
+
+\textbf{Trajectories.} Only the part $\ket{111}$, with probability $0.64$, can decay. Each qubit decays with probability $\frac14$ and survives with $\frac34$.
+\begin{itemize}
+  \item \emph{No jump.} $\ket{111}$ is weakened to $0.64\cdot(\frac34)^{3}=0.27$, and $\ket{000}$ keeps $0.36$. The probability is $0.63$. Afterwards $\langle Z_1+Z_2+Z_3\rangle=3\cdot\frac{0.36-0.27}{0.63}=\frac37$.
+  \item \emph{One jump}, for example of qubit 1, leads to $\ket{011}$. Its probability is $0.64\cdot\frac14\cdot(\frac34)^{2}=0.09$. There are three such cases, $0.27$ in total. The value is $1-1-1=-1$.
+  \item \emph{Two jumps}: $3\cdot0.64\cdot(\frac14)^{2}\cdot\frac34=0.09$, value $+1$.
+  \item \emph{Three jumps}: $0.64\cdot(\frac14)^{3}=0.01$, value $+3$.
+\end{itemize}
+The probabilities add up to 1. The average is $0.63\cdot\frac37-0.27+0.09+0.03=0.12$.
+
+\textbf{Density matrix.} Each qubit is excited with probability $0.64$ before and $0.64\cdot\frac34=0.48$ after the damping, so $\langle Z_j\rangle=1-2\cdot0.48=0.04$. The sum of three is $0.12$, the same value.
+
+A single jump destroys the superposition: we then know that the qubits had been in $\ket{111}$. This is why entangled states are so sensitive to noise.
+\end{byhand}
+
+\paragraph{Experiment} A five-qubit circuit with damping $\gamma=0.08$ after every layer has the exact value $\langle Z\rangle=-0.373$ on the first qubit. The average of 6000 trajectories is $-0.367\pm0.008$, in agreement. Figure~\ref{fig:expnoise} shows that single trajectories are nowhere near the average, and that the error decreases as $1/\sqrt K$.
+To gain one more digit one needs 100 times as many trajectories.
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=.88\textwidth]{exp-noise}
+  \caption{Left: values of $\langle Z\rangle$ for 6000 trajectories. Right: typical error of the average of $K$ trajectories.}
+  \label{fig:expnoise}
+\end{figure}
+
+\begin{exercise}
+The operators $K_j$ of a channel are not unique. For the dephasing channel $\mathcal E(\rho)=(1-p)\rho+pZ\rho Z$ with $p\le\frac12$ find a second set of operators, two of which are proportional to projectors. Do both sets give the same spread $\sigma$ for $O=X$ in the state $\ket+$?
+\end{exercise}

@@ -1,0 +1,145 @@
+\keeplines{10}
+\section{Storing everything: the state vector}\label{sec:statevector}
+
+\subsection{Applying a gate}
+
+The direct method stores all $2^{n}$ amplitudes and updates them gate by gate. One should \emph{never} build the $2^{n}\times2^{n}$ matrix of a gate. Regard $\psi$ as an array with $n$ axes of length 2. A one-qubit gate on qubit $j$ mixes only pairs of amplitudes that differ in the bit $b_j$:
+\begin{equation}\label{eq:gate}
+  \psi'_{b_1\dots b_j\dots b_n}=\sum_{a\in\{0,1\}}U_{b_ja}\,\psi_{b_1\dots a\dots b_n}.
+\end{equation}
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=.72\textwidth]{gate-contraction}
+  \caption{Equation~\eqref{eq:gate} as a picture. Boxes are arrays, lines are indices, and a connecting line is summed over. We will use this notation throughout.}
+  \label{fig:gate}
+\end{figure}
+
+\begin{proposition}
+A $k$-qubit gate costs $O(2^{n+k})$ operations. A circuit of $m$ one- and two-qubit gates costs $O(m\,2^{n})$. It is enough to store two vectors of length $2^{n}$, the old and the new one.
+\end{proposition}
+
+\begin{proof}
+There are $2^{n}$ new amplitudes. By the analogue of~\eqref{eq:gate}, each is a sum of $2^{k}$ products. This gives $2^{n}\cdot2^{k}$ operations for one gate. For $k\le2$ this is at most $4\cdot2^{n}$, and there are $m$ gates.
+\end{proof}
+
+With 16 bytes per complex number, the memory is $2^{n+4}$ bytes:
+\begin{center}
+\begin{tabular}{lccccc}
+  \toprule
+  Qubits & 20 & 30 & 40 & 50 & 60\\
+  \midrule
+  Memory & 16 MiB & 16 GiB & 16 TiB & 16 PiB & 16 EiB\\
+  \bottomrule
+\end{tabular}
+\end{center}
+A laptop reaches about 30 qubits and a large supercomputer somewhat less than 50. Every additional qubit doubles the bill. The measured times in Figure~\ref{fig:statevector} (left) show this growth.
+
+\begin{exercise}
+A machine has 1 PiB of memory. How many qubits can it store with 16 bytes per amplitude, and how many with 8 bytes? What do you conclude about reducing the numerical precision?
+\end{exercise}
+
+\begin{steps}{state vector}
+\begin{enumerate}
+  \item Write the $2^{n}$ amplitudes in a column, ordered as binary numbers: $00\cdots0$, $00\cdots1$, and so on. Start with 1 at the top and 0 elsewhere.
+  \item Take the next gate. For a gate on qubit $j$, group the amplitudes into pairs whose labels differ \emph{only} in bit $j$. For a gate on two qubits, form groups of four.
+  \item Replace each group by the gate matrix times the group.
+  \item Repeat until no gate is left.
+  \item Read off the result: probabilities are $\abs{\psi_b}^{2}$, and $\langle Z_1Z_2\cdots\rangle$ is the sum of the probabilities with signs $\pm1$.
+\end{enumerate}
+\end{steps}
+
+\keeplines{6}
+\lstinputlisting[caption={A complete state-vector simulator (from \texttt{simulators.py}).},label=lst:statevector]{listings/statevector.py}
+
+\begin{byhand}{state vector, 8 amplitudes}
+We follow the eight amplitudes of the common example through the circuit (Figure~\ref{fig:exstatevector}).
+
+\textbf{Gate 1}, $H$ on qubit 1. It combines amplitudes whose labels differ in the first bit: $(\psi_{000},\psi_{100})$, $(\psi_{001},\psi_{101})$, and so on. Only the first pair is not zero: $(1,0)$ becomes $\frac1{\sqrt2}(1,1)$.
+
+\textbf{Gates 2 and 3.} CNOT$_{12}$ moves the number at $100$ to $110$, and CNOT$_{23}$ moves it to $111$. The state is $\frac1{\sqrt2}(\ket{000}+\ket{111})$.
+
+\textbf{Gate 4}, $T$ on qubit 1, multiplies all amplitudes with first bit 1 by $\omega$: $\frac1{\sqrt2}(\ket{000}+\omega\ket{111})$.
+
+\textbf{Gate 5}, $H$ on qubit 1. The pair $(\psi_{000},\psi_{100})=\frac1{\sqrt2}(1,0)$ becomes $\frac12(1,1)$, and $(\psi_{011},\psi_{111})=\frac1{\sqrt2}(0,\omega)$ becomes $\frac12(\omega,-\omega)$.
+
+\textbf{Gates 6 and 7}, $H$ on qubits 2 and 3, spread these four numbers over all eight places. In the end each amplitude is a sum of two terms,
+\[
+  \psi_b=\frac{1+\omega}4\ \text{ if $b$ contains an even number of ones,}\qquad\psi_b=\frac{1-\omega}4\ \text{ if odd.}
+\]
+
+\textbf{Result.} With $\abs{1\pm\omega}^{2}=2\pm2\cos\frac\pi4=2\pm\sqrt2$, each of the four even strings has probability $\frac{2+\sqrt2}{16}$ and each of the four odd ones $\frac{2-\sqrt2}{16}$. Since $Z_1Z_2Z_3=+1$ for even and $-1$ for odd strings,
+\[
+  \langle Z_1Z_2Z_3\rangle=4\cdot\frac{2+\sqrt2}{16}-4\cdot\frac{2-\sqrt2}{16}=\frac1{\sqrt2}.
+\]
+\end{byhand}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=.95\textwidth]{ex-statevector}
+  \caption{The state vector of the common example. Each column is the full state between two gates; lines show where the non-zero numbers go. Here $c=\frac1{2\sqrt2}$.}
+  \label{fig:exstatevector}
+\end{figure}
+
+\subsection{The opposite extreme: sum over paths}
+
+Memory can be avoided completely. Insert $\Id=\sum_z\proj z$ between the gates $U=G_m\cdots G_1$:
+\begin{equation}\label{eq:paths}
+  \bra bU\ket{0^{n}}=\sum_{z_1,\dots,z_{m-1}}\bra bG_m\ket{z_{m-1}}\cdots\bra{z_2}G_2\ket{z_1}\bra{z_1}G_1\ket{0^{n}} .
+\end{equation}
+This is Feynman's sum over paths. Every factor is a single matrix element. The number of paths doubles with each gate like $H$, while diagonal gates do not add any.
+
+\begin{proposition}\label{prop:feynman}
+An amplitude of a circuit with $m$ gates on at most two qubits can be computed with memory for one bit string and $O(m)$ further numbers, in at most $O(4^{m})$ steps (a step handles one bit string and one product).
+\end{proposition}
+
+\begin{proof}
+\idea Walk through the tree of all paths and never store more than the current branch.
+
+\step{1} Start from the last gate and the final bit string $b$. A two-qubit gate can change only its own two bits, so at most $2^{2}=4$ bit strings before the gate can lead to $b$.
+
+\step{2} For each of them continue with the previous gate. The tree has $m$ levels and at most 4 branches at each node, hence at most $4^{m}$ paths.
+
+\step{3} At each level we remember only which branch we are in and the sum so far. When a branch is finished, we undo its bit changes and take the next one.
+\end{proof}
+
+For three qubits at depth 6 the state vector stores 8 numbers, while the path sum visits $262\,144$ paths (Figure~\ref{fig:statevector}, right). Between the two extremes there are hybrid methods that cut the circuit into halves, store the state of each half, and sum over paths only for the gates that cross the cut~\cite{aaronsonChen,markovSF}.
+They exchange memory for time in a controlled way. We meet this trade again as \emph{slicing} in Section~\ref{sec:network}.
+
+\begin{steps}{sum over paths}
+\begin{enumerate}
+  \item Fix the first bit string $00\cdots0$ and the last bit string $b$.
+  \item A \emph{path} chooses one bit string after every gate. Its weight is the product of the matrix elements $\bra{\text{new}}G\ket{\text{old}}$ along the way.
+  \item Skip a path as soon as one factor is 0. A diagonal gate never changes the bit string, a CNOT changes it in one definite way, and only gates like $H$ create a choice.
+  \item Add the weights of all paths that remain. The sum is the amplitude. Forget each path after adding it.
+\end{enumerate}
+\end{steps}
+
+\keeplines{6}
+\lstinputlisting[caption={Sum over paths. The recursion stores one bit string per level.},label=lst:feynman]{listings/feynman.py}
+
+\begin{byhand}{sum over paths, 7 gates}
+We compute the amplitude $\bra{000}U\ket{000}$ of the common example (Figure~\ref{fig:expaths}). The first $H$ allows two choices for qubit 1. After that everything is determined, because the path must end in $000$.
+
+\textbf{Path A} (blue) stays at $000$ all the time. Its weight is $\frac1{\sqrt2}\cdot1\cdot1\cdot1\cdot\frac1{\sqrt2}\cdot\frac1{\sqrt2}\cdot\frac1{\sqrt2}=\frac14$.
+
+\textbf{Path B} (red) is $000\to100\to110\to111\to111\to011\to001\to000$. Its weight is $\frac1{\sqrt2}\cdot1\cdot1\cdot\omega\cdot\frac1{\sqrt2}\cdot\frac1{\sqrt2}\cdot\frac1{\sqrt2}=\frac\omega4$.
+
+The sum is $\frac{1+\omega}4$, the same number as before. The two paths \emph{interfere}: the probability $\abs{\,\cdot\,}^{2}=\frac{2+\sqrt2}{16}\approx0.21$ is larger than the sum of the two separate probabilities, $\frac1{16}+\frac1{16}\approx0.13$.
+
+At no moment did we store more than one bit string and two running numbers. The program in Listing~\ref{lst:feynman}, which works backwards and does not look ahead, visits 16 paths and finds that 14 of them end in the wrong place.
+\end{byhand}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=.8\textwidth]{ex-paths}
+  \caption{The two paths from $000$ to $000$ with non-zero weight. The fractions are the matrix elements.}
+  \label{fig:expaths}
+\end{figure}
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=.92\textwidth]{exp-statevector}
+  \caption{Left: time for one two-qubit gate. Right: number of paths for layers of $H$, $CZ$ and $T$ gates on three qubits.}
+  \label{fig:statevector}
+\end{figure}

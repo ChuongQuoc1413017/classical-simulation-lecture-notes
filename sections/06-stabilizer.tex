@@ -1,0 +1,150 @@
+\keeplines{10}
+\section{Clifford circuits and stabilizer states}\label{sec:stabilizer}
+
+The methods so far store the amplitudes of the state, or sum over them. We now turn to methods that describe a state in a completely different way. The first is the most surprising: it handles thousands of strongly entangled qubits.
+
+\subsection{Describe a state by its symmetries}
+
+The state $\ket{\mathrm{GHZ}}$ on two qubits has four amplitudes. It is also the only state (up to a phase, see Lemma~\ref{lem:stab}) that satisfies
+\begin{equation}
+  XX\ket\psi=\ket\psi,\qquad ZZ\ket\psi=\ket\psi .
+\end{equation}
+Two Pauli words replace four numbers. For $n$ qubits, $n$ words replace $2^{n}$ numbers.
+
+\begin{definition}[Stabilizer state]\label{def:stab}
+Let $P_1,\dots,P_n$ be Pauli words with signs $\pm1$ that commute with each other and are \emph{independent}: no product of some of them is $\Id$ or $-\Id$. The \emph{stabilizer state} is the state with $P_j\ket\psi=\ket\psi$ for all $j$. The words $P_j$ are its \emph{generators}.
+\end{definition}
+
+\begin{lemma}\label{lem:stab}
+The stabilizer state exists and is unique up to a phase. If a Pauli word $Q$ commutes with all generators, then $Q\ket\psi=\pm\ket\psi$, and $Q$ or $-Q$ is a product of generators.
+\end{lemma}
+
+\begin{proof}
+\idea Write the projector on the state in two ways.
+
+\step{1} Each $\frac12(\Id+P_j)$ projects on the vectors with $P_j\ket\psi=\ket\psi$. They commute, so
+\begin{equation}
+  \Pi=\prod_{j=1}^{n}\frac{\Id+P_j}2=\frac1{2^{n}}\sum_{g}g
+\end{equation}
+projects on the vectors that satisfy all conditions. On the right, $g$ runs over all $2^{n}$ products of generators.
+
+\step{2} A Pauli word has trace 0, except for $\Id$, which has trace $2^{n}$. By independence $\Id$ appears exactly once in the sum and $-\Id$ never. So $\Tr\Pi=1$: the space of solutions has dimension 1.
+
+\step{3} Let $Q$ commute with all generators. Then $P_jQ\ket\psi=QP_j\ket\psi=Q\ket\psi$ for all $j$. By uniqueness $Q\ket\psi=\lambda\ket\psi$, and $Q^{2}=\Id$ gives $\lambda=\pm1$.
+
+\step{4} So $\lambda=\bra\psi Q\ket\psi=\Tr(\Pi Q)=2^{-n}\sum_g\Tr(gQ)$. This is not 0, so some $gQ$ has non-zero trace, which means $g=\pm Q$.
+\end{proof}
+
+If a gate $U$ acts, the new state is stabilized by $UP_jU^{\dagger}$. For most gates these are no longer Pauli words. For some gates they are.
+
+\begin{definition}[Clifford circuit]
+A \emph{Clifford gate} maps every Pauli word to a Pauli word, up to a sign, under $P\mapsto UPU^{\dagger}$. All Clifford gates can be built from $H$, $S$ and CNOT.
+\end{definition}
+
+It is enough to know the action on $X$ and $Z$:
+\begin{center}
+\begin{tabular}{lcccc}
+  \toprule
+  & $X\Id$ & $Z\Id$ & $\Id X$ & $\Id Z$\\
+  \midrule
+  $H$ & $Z$ & $X$ & & \\
+  $S$ & $Y$ & $Z$ & & \\
+  CNOT & $XX$ & $Z\Id$ & $\Id X$ & $ZZ$\\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\begin{theorem}[Gottesman--Knill~\cite{gottesman}]\label{thm:gk}
+A circuit of Clifford gates and measurements of $Z$, starting from $\ket{0^{n}}$, can be simulated classically, weakly and strongly, in polynomial time.
+\end{theorem}
+
+\begin{proof}
+\idea Never write down the state. Update its $n$ generators.
+
+\step{1} \emph{Storage.} A Pauli word needs $2n+1$ bits: for each qubit, does it contain $X$, does it contain $Z$ (both for $Y$), and one bit for the sign. The generators of $\ket{0^{n}}$ are $Z_1,\dots,Z_n$.
+
+\step{2} \emph{Gates.} If $P_j\ket\psi=\ket\psi$, then $(UP_jU^{\dagger})U\ket\psi=U\ket\psi$. So the new generators are $UP_jU^{\dagger}$. By the table, a gate changes a few bits in each of the $n$ words. Cost: $O(n)$.
+
+\step{3} \emph{Measuring $Z_a$, random case.} Suppose some generator $P$ anticommutes with $Z_a$. Then
+\begin{equation}
+  \bra\psi Z_a\ket\psi=\bra\psi PZ_aP\ket\psi=-\bra\psi Z_a\ket\psi=0,
+\end{equation}
+so both outcomes have probability $\frac12$. Choose one, $Z_a=\pm1$. If other generators anticommute with $Z_a$, multiply each of them by $P$. They then commute with $Z_a$, still describe the old state, and hence also the state after the projection $\frac12(\Id\pm Z_a)$. Replace $P$ by $\pm Z_a$. The result is a set of $n$ commuting generators of the new state. They are independent: $Z_a$ anticommutes with $P$, while all products of the other generators commute with $P$, so $\pm Z_a$ is not one of them.
+
+\step{4} \emph{Measuring $Z_a$, certain case.} Suppose all generators commute with $Z_a$. By Lemma~\ref{lem:stab}, $Z_a\ket\psi=\pm\ket\psi$: the outcome is certain. Also by the lemma, $\pm Z_a$ is a product of generators. Which product is a system of linear equations over bits, and its sign is the outcome.
+
+\step{5} \emph{Weak and strong.} Following the steps with a fair coin produces samples. To compute the probability of a given string $b$, prescribe the outcomes instead of tossing coins. The probability is the product of factors $\frac12$ (random case), 1 or 0 (certain case, right or wrong outcome).
+\end{proof}
+
+Aaronson and Gottesman~\cite{aaronson} store $n$ additional words, called destabilizers, which reveal the product in the certain case without solving equations. A measurement then costs $O(n^{2})$. Modern programs~\cite{gidney} handle thousands of qubits and millions of gates, which is essential for research on quantum error correction.
+
+\begin{steps}{stabilizer simulation}
+\begin{enumerate}
+  \item Write down the $n$ generators of $\ket{0^{n}}$: $Z$ on qubit 1, $Z$ on qubit 2, and so on, each with the sign $+$.
+  \item For every gate, replace the letters on its qubits according to the table. Remember two signs: $S$ maps $Y\mapsto-X$, and $H$ maps $Y\mapsto-Y$.
+  \item To measure $Z_a$, look at column $a$. If some generator has $X$ or $Y$ there, the outcome is random. Flip a coin. Multiply all \emph{other} such generators by the first one, then replace the first one by $\pm Z_a$.
+  \item If no generator has $X$ or $Y$ in column $a$, the outcome is certain. Multiply generators until only $\pm Z_a$ remains and read off the sign.
+\end{enumerate}
+\end{steps}
+
+\keeplines{6}
+\lstinputlisting[caption={A stabilizer simulator following Aaronson and Gottesman. The last case uses vectorized products of many words.},label=lst:stabilizer]{listings/stabilizer.py}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=.98\textwidth]{ex-stabilizer}
+  \caption{The three generators of the hand example after each step, and after measuring qubit 1 with outcome 0. Rows are generators and columns are qubits.}
+  \label{fig:exstabilizer}
+\end{figure}
+
+\begin{byhand}{three generators through a circuit}
+The common example contains a $T$ gate, which is not Clifford. We replace it by $S$. We write only the letters, with $\Id$ for the identity.
+
+\textbf{Gates.} Start with the three generators of $\ket{000}$ and apply the table to the letters in the columns of the gate:
+\[
+  \begin{matrix}Z\Id\Id\\\Id Z\Id\\\Id\Id Z\end{matrix}\xrightarrow{H_1}\begin{matrix}X\Id\Id\\\Id Z\Id\\\Id\Id Z\end{matrix}\xrightarrow{\text{CNOT}_{12}}\begin{matrix}XX\Id\\ZZ\Id\\\Id\Id Z\end{matrix}\xrightarrow{\text{CNOT}_{23}}\begin{matrix}XXX\\ZZ\Id\\\Id ZZ\end{matrix}\xrightarrow{S_1}\begin{matrix}YXX\\ZZ\Id\\\Id ZZ\end{matrix}\xrightarrow{H_1H_2H_3}\begin{matrix}-YZZ\\XX\Id\\\Id XX\end{matrix}
+\]
+Before $S_1$ we have the GHZ state, described by $XXX$, $ZZ\Id$, $\Id ZZ$. The minus sign at the end comes from $H$ acting on $Y$.
+
+\textbf{Measure qubit 1.} In the first column, generators 1 and 2 have $Y$ and $X$. The outcome is random. Suppose we obtain 0. Generator 2 is multiplied by generator 1:
+\[
+  (XX\Id)\cdot(-YZZ)=-(XY)\otimes(XZ)\otimes Z=-(iZ)\otimes(-iY)\otimes Z=-ZYZ .
+\]
+Generator 1 is replaced by $+Z\Id\Id$. Generator 3 commutes with $Z_1$ and stays. The new state is described by $Z\Id\Id$, $-ZYZ$, $\Id XX$.
+
+\textbf{Measure qubit 2.} Generators 2 and 3 have $Y$ and $X$ in the second column: random again. Qubit 3 is then random as well.
+
+\textbf{Expectation value.} $Z_1Z_2Z_3$ anticommutes with $-YZZ$, so $\langle Z_1Z_2Z_3\rangle=0$. This agrees with the state vector: replacing $\omega$ by $i$ changes $\cos\frac\pi4$ into $\cos\frac\pi2=0$.
+\end{byhand}
+
+\paragraph{Experiment} The code prepares a GHZ state of 1000 qubits and measures every qubit in about ten seconds. The first outcome is random, and the 999 others agree with it. The state is highly entangled, and the state vector would have $2^{1000}$ entries. \emph{Entanglement alone does not make a system hard to simulate.}
+
+\subsection{What is missing: magic}
+
+Clifford gates are not universal. Adding the $T$ gate gives a universal set, so somewhere the method must fail.
+
+\begin{proposition}\label{prop:tgates}
+Follow a Pauli word backwards through a circuit of Clifford gates and $t$ gates $T$. The result is a combination of at most $2^{t}$ Pauli words.
+\end{proposition}
+
+\begin{proof}
+A Clifford gate maps each word to one word. A $T$ gate acts on the letter at its qubit:
+\begin{equation}
+  T^{\dagger}\Id T=\Id,\qquad T^{\dagger}ZT=Z,\qquad T^{\dagger}XT=\tfrac1{\sqrt2}(X-Y),\qquad T^{\dagger}YT=\tfrac1{\sqrt2}(X+Y).
+\end{equation}
+Each word becomes at most two. So $t$ gates produce at most $2^{t}$ words. Equal words may be merged, which only lowers the number.
+\end{proof}
+
+So circuits with few $T$ gates remain easy for any number of qubits. Figure~\ref{fig:clifford} (right) shows the growth in random circuits. It is exponential but slower than $2^{t}$: many $T$ gates meet an $\Id$ or $Z$ and do nothing, and different paths lead to the same word. Better methods that decompose the \emph{state} into stabilizer states have reduced the growth considerably, but it is still
+exponential in $t$~\cite{bravyiGosset,bravyi}. The resource that Clifford circuits lack is called \emph{magic}. A related measure is the amount of negativity in a quasi-probability description, which sets the number of samples in Monte Carlo simulations~\cite{pashayan}.
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=.92\textwidth]{exp-clifford}
+  \caption{Left: time to simulate a random Clifford circuit with $10n$ gates and measure all qubits. Right: number of Pauli words after $t$ gates $T$, for 12 random circuits on 10 qubits (grey) and their geometric mean (red).}
+  \label{fig:clifford}
+\end{figure}
+
+\begin{exercise}
+Verify the row for CNOT by multiplying $4\times4$ matrices. Then follow the words $Z\Id,\Id Z$ through the circuit that prepares the two-qubit GHZ state.
+\end{exercise}

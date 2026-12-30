@@ -1,0 +1,118 @@
+\keeplines{10}
+\section{Free fermions and matchgates}\label{sec:fermions}
+
+Some systems are easy although they contain much entanglement and are far from Clifford. The most important family are non-interacting fermions~\cite{valiant,terhal,jozsa}.
+
+\subsection{From spins to Majorana operators}
+
+For a chain of $n$ qubits define $2n$ operators (Jordan--Wigner transformation)
+\begin{equation}
+  \gamma_{2j-1}=X_1\cdots X_{j-1}Z_j,\qquad\gamma_{2j}=X_1\cdots X_{j-1}Y_j,\qquad j=1,\dots,n .
+\end{equation}
+They are Hermitian, square to $\Id$, and \emph{anticommute}: $\gamma_k\gamma_l=-\gamma_l\gamma_k$ for $k\ne l$. A direct calculation gives
+\begin{equation}\label{eq:jw}
+  X_j=i\,\gamma_{2j-1}\gamma_{2j},\qquad Z_jZ_{j+1}=i\,\gamma_{2j}\gamma_{2j+1}.
+\end{equation}
+The generators of the gates $R_X$ and $R_{ZZ}$ are thus products of two operators $\gamma$.
+
+\begin{theorem}\label{thm:fermions}
+Let $P=i\gamma_k\gamma_l$ with $k\neq l$. Then $R_P^{\dagger}(\theta)\,\gamma_m\,R_P(\theta)=\gamma_m$ for $m\ne k,l$, and
+\begin{equation}\label{eq:rot}
+  R_P^{\dagger}(\theta)\,\gamma_k\,R_P(\theta)=\cos\theta\,\gamma_k+\sin\theta\,\gamma_l,\qquad
+  R_P^{\dagger}(\theta)\,\gamma_l\,R_P(\theta)=\cos\theta\,\gamma_l-\sin\theta\,\gamma_k .
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+\idea Only the order of the operators matters: each exchange of two different $\gamma$ gives a minus sign, and $\gamma^{2}=\Id$.
+
+\step{1} $P^{2}=-\gamma_k\gamma_l\gamma_k\gamma_l=+\gamma_k\gamma_k\gamma_l\gamma_l=\Id$. So~\eqref{eq:rotation} applies: $e^{i\theta P}=\cos\theta\,\Id+i\sin\theta\,P$.
+
+\step{2} For $m\ne k,l$, moving $\gamma_m$ past $\gamma_k\gamma_l$ gives two minus signs. So $\gamma_m$ commutes with $P$ and does not change.
+
+\step{3} $\gamma_k$ passes one different operator, $\gamma_l$, so it anticommutes with $P$. Then $\gamma_ke^{-i\theta P/2}=e^{+i\theta P/2}\gamma_k$, and
+\begin{equation}
+  R_P^{\dagger}(\theta)\,\gamma_k\,R_P(\theta)=e^{i\theta P/2}\gamma_ke^{-i\theta P/2}=e^{i\theta P}\gamma_k=\cos\theta\,\gamma_k+\sin\theta\;iP\gamma_k .
+\end{equation}
+
+\step{4} It remains to compute $iP\gamma_k=-\gamma_k\gamma_l\gamma_k=\gamma_k\gamma_k\gamma_l=\gamma_l$. In the same way $iP\gamma_l=-\gamma_k\gamma_l\gamma_l=-\gamma_k$.
+\end{proof}
+
+A gate on a $2^{n}$-dimensional space acts as a rotation in a plane of a $2n$-dimensional space. The whole circuit is a real orthogonal matrix of size $2n\times2n$. If you have studied Lie algebras: the generators~\eqref{eq:jw} generate $\mathfrak{so}(2n)$ and not $\mathfrak{su}(2^{n})$. More generally, any circuit whose generators span a Lie algebra of polynomial dimension can be simulated in this spirit~\cite{goh}.
+
+\begin{corollary}
+Define $G_{kl}=i\langle\gamma_k\gamma_l\rangle$ for $k\ne l$ and $G_{kk}=0$. This matrix is real and antisymmetric. A gate acts on it as $G\mapsto RGR^{T}$, where $R$ is the rotation~\eqref{eq:rot}, at cost $O(n)$. So $\langle X_j\rangle=G_{2j-1,2j}$ and $\langle Z_jZ_{j+1}\rangle=G_{2j,2j+1}$ after $m$ gates cost $O(mn+n^{2})$, whatever the entanglement.
+\end{corollary}
+
+\begin{proof}
+\step{1} $i\gamma_k\gamma_l$ is Hermitian, so $G_{kl}$ is real. Exchanging $k$ and $l$ changes the sign.
+
+\step{2} By~\eqref{eq:rot} a gate replaces $\gamma_k$ by $\sum_mR_{km}\gamma_m$ with an orthogonal matrix $R$. For $k\neq l$ the new entry is
+\begin{equation}
+  G'_{kl}=\sum_{m,m'}R_{km}R_{lm'}\,i\langle\gamma_m\gamma_{m'}\rangle=(RGR^{T})_{kl}+i\sum_mR_{km}R_{lm}=(RGR^{T})_{kl}.
+\end{equation}
+The terms with $m=m'$, where $\gamma_m^{2}=\Id$, add up to zero because different rows of $R$ are orthogonal.
+
+\step{3} $R$ differs from the identity only in two rows, so only two rows and two columns of $G$ change: $O(n)$ operations. Writing down the initial matrix costs $O(n^{2})$.
+\end{proof}
+
+\begin{steps}{free fermions}
+\begin{enumerate}
+  \item Check that every gate is $R_X$ or $R_{ZZ}$ on neighbours. Otherwise stop: the method does not apply.
+  \item Write the antisymmetric $2n\times2n$ matrix $G$ of the initial state. For $\ket{+\cdots+}$ it has $G_{12}=G_{34}=\dots=1$.
+  \item For $R_X(\theta)$ on qubit $j$ choose rows $k=2j-1$, $l=2j$. For $R_{ZZ}(\theta)$ on qubits $j,j+1$ choose $k=2j$, $l=2j+1$.
+  \item Replace row $k$ by $\cos\theta\cdot$row $k$ $+\sin\theta\cdot$row $l$, and row $l$ by $\cos\theta\cdot$row $l$ $-\sin\theta\cdot$(old) row $k$. Do the same with the columns.
+  \item Read off $\langle X_j\rangle=G_{2j-1,2j}$ and $\langle Z_jZ_{j+1}\rangle=G_{2j,2j+1}$.
+\end{enumerate}
+\end{steps}
+
+\keeplines{6}
+\lstinputlisting[caption={A free-fermion simulator. The code numbers the operators from 0.},label=lst:fermions]{listings/fermions.py}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{ex-fermions}
+  \caption{The matrix $G$ of the hand example after each gate. Blue entries are positive, red ones negative. Violet frames: $\langle X_1\rangle,\langle X_2\rangle,\langle X_3\rangle$. Green frames: $\langle Z_1Z_2\rangle,\langle Z_2Z_3\rangle$.}
+  \label{fig:exfermions}
+\end{figure}
+
+\begin{byhand}{three spins as free fermions}
+The gates $H$ and $T$ of the common example are not of the required type. We start in $\ket{+{+}+}$ and apply $R_{ZZ}(\frac\pi3)$ to qubits 1, 2, then $R_{ZZ}(\frac\pi3)$ to qubits 2, 3, then $R_X(\frac\pi2)$ to qubit 2.
+
+\textbf{Start.} $\langle X_j\rangle=1$, so $G_{12}=G_{34}=G_{56}=1$. All other entries above the diagonal are 0.
+
+\textbf{First gate} mixes $\gamma_2$ and $\gamma_3$, with $\cos\frac\pi3=\frac12$ and $\sin\frac\pi3=\frac{\sqrt3}2$. For example $G_{12}\to\frac12\cdot1=\frac12$ and $G_{13}\to-\frac{\sqrt3}2\cdot1$. In the same way $G_{34}\to\frac12$ and $G_{24}\to\frac{\sqrt3}2$.
+
+\textbf{Second gate} mixes $\gamma_4$ and $\gamma_5$:
+$G_{34}\to\frac12\cdot\frac12=\frac14$, $G_{35}\to-\frac{\sqrt3}2\cdot\frac12=-\frac{\sqrt3}4$, $G_{24}\to\frac12\cdot\frac{\sqrt3}2=\frac{\sqrt3}4$, $G_{25}\to-\frac34$, $G_{56}\to\frac12$. The middle spin has two neighbours and is affected twice: $\langle X_2\rangle=\frac14$, while $\langle X_1\rangle=\langle X_3\rangle=\frac12$. So far $\langle Z_1Z_2\rangle=G_{23}=0$.
+
+\textbf{Third gate} mixes $\gamma_3$ and $\gamma_4$ with $\cos\frac\pi2=0$ and $\sin\frac\pi2=1$: the new $\gamma_3$ is the old $\gamma_4$, and the new $\gamma_4$ is minus the old $\gamma_3$. Therefore
+\[
+  \langle Z_1Z_2\rangle=G_{23}\to G_{24}=\tfrac{\sqrt3}4,\qquad\langle Z_2Z_3\rangle=G_{45}\to-G_{35}=\tfrac{\sqrt3}4,
+\]
+and $\langle X_2\rangle=\frac14$ is unchanged, as it must be for a rotation about $X$. The result is symmetric under exchange of qubits 1 and 3, a useful check.
+
+The matrix has 15 independent entries, against 8 amplitudes for the state vector: for three qubits the method is a loss. For 201 qubits it is a $402\times402$ matrix against $2^{201}$ amplitudes.
+\end{byhand}
+
+\paragraph{Experiment} We flip one spin in the middle of 201 and evolve with the critical Ising chain ($J=h=1$, $g=0$). Figure~\ref{fig:lightcone} shows the change of $\langle X_j\rangle$. It spreads with a definite speed, like light in a cone. The energies of the free particles are $\varepsilon(q)=2\sqrt{J^{2}+h^{2}-2Jh\cos q}$, and the maximal speed is $2\min(J,h)=2$. To measure a speed we must decide where the front is. If we call ``front'' the farthest site with at least $30\%$, $10\%$, $3\%$ or $1\%$ of the largest signal, the measured speeds are $1.93$, $1.96$, $1.98$ and $2.00$. They approach the theoretical value as the threshold is lowered.
+More than ten sites outside the cone the signal is below $10^{-10}$. (A measured number that depends on a choice should be reported together with that choice.)
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=.5\textwidth]{exp-lightcone}
+  \caption{Spreading of a local change in 201 qubits. Dashed: the maximal speed 2.}
+  \label{fig:lightcone}
+\end{figure}
+
+\begin{remark}[A lesson about testing]
+An early version of our code rotated in the wrong direction. It passed all tests against the state vector, because $\langle X_j\rangle$ and $\langle Z_jZ_{j+1}\rangle$ do not change when all angles change sign, if the initial state is real. The error appeared only when we wrote down the proof of Theorem~\ref{thm:fermions}. The test suite now also checks $\langle Y_jZ_{j+1}\rangle$, which is sensitive to the direction. A test can find only errors that change what it looks at.
+\end{remark}
+
+\subsection{What breaks the method}
+
+The longitudinal field does. $Z_j$ is a product of $2j-1$ operators $\gamma$, not of two, and a gate $R_Z$ no longer acts as a rotation in $2n$ dimensions. The particles \emph{interact}. Adding gates beyond nearest neighbours has the same effect: matchgates on neighbouring qubits are easy, but together with the exchange (SWAP) of two qubits they are universal for quantum computing~\cite{jozsa}.
+
+\begin{exercise}
+Verify~\eqref{eq:jw}. Then show that $\langle Y_jZ_{j+1}\rangle=-G_{2j-1,2j+1}$.
+\end{exercise}

@@ -1,0 +1,161 @@
+{
+  "rows": [
+    [
+      6,
+      12,
+      32,
+      32
+    ],
+    [
+      8,
+      16,
+      148,
+      148
+    ],
+    [
+      10,
+      20,
+      496,
+      496
+    ],
+    [
+      12,
+      24,
+      2032,
+      2032
+    ]
+  ],
+  "fixed_n": [
+    4,
+    6,
+    8,
+    10,
+    12,
+    16,
+    20,
+    24
+  ],
+  "fixed": [
+    {
+      "state": 16,
+      "mps": 40,
+      "network": 16,
+      "pauli": 199
+    },
+    {
+      "state": 64,
+      "mps": 168,
+      "network": 32,
+      "pauli": 889
+    },
+    {
+      "state": 256,
+      "mps": 424,
+      "network": 32,
+      "pauli": 1249
+    },
+    {
+      "state": 1024,
+      "mps": 680,
+      "network": 32,
+      "pauli": 1249
+    },
+    {
+      "state": 4096,
+      "mps": 936,
+      "network": 32,
+      "pauli": 1249
+    },
+    {
+      "state": 65536,
+      "mps": 1448,
+      "network": 32,
+      "pauli": 1249
+    },
+    {
+      "state": 1048576,
+      "mps": 1960,
+      "network": 32,
+      "pauli": 1249
+    },
+    {
+      "state": 16777216,
+      "mps": 2472,
+      "network": 32,
+      "pauli": 1249
+    }
+  ],
+  "deep_n": [
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "deep": [
+    {
+      "state": 16,
+      "mps": 40,
+      "network": 16,
+      "pauli": 255
+    },
+    {
+      "state": 32,
+      "mps": 72,
+      "network": 32,
+      "pauli": 1023
+    },
+    {
+      "state": 64,
+      "mps": 168,
+      "network": 64,
+      "pauli": 4095
+    },
+    {
+      "state": 128,
+      "mps": 296,
+      "network": 128,
+      "pauli": 16383
+    },
+    {
+      "state": 256,
+      "mps": 680,
+      "network": 256,
+      "pauli": 65535
+    },
+    {
+      "state": 512,
+      "mps": 1192,
+      "network": 512,
+      "pauli": 262143
+    },
+    {
+      "state": 1024,
+      "mps": 2728,
+      "network": 1024,
+      "pauli": null
+    },
+    {
+      "state": 2048,
+      "mps": 4776,
+      "network": 2048,
+      "pauli": null
+    },
+    {
+      "state": 4096,
+      "mps": 10920,
+      "network": 4096,
+      "pauli": null
+    }
+  ],
+  "rate": {
+    "state": 1.9999999999999993,
+    "mps": 2.0047392044672736,
+    "network": 1.9999999999999993,
+    "pauli": 4.00030674987989
+  }
+}

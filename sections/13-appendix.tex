@@ -1,0 +1,30 @@
+\keeplines{10}
+\section{The accompanying code}\label{app:code}
+
+\begin{center}
+\small
+\begin{tabular}{lll}
+  \toprule
+  Script and notebook & Section & Content\\
+  \midrule
+  \texttt{01\_statevector} & \ref{sec:statevector} & cost of a gate, sum over paths\\
+  \texttt{02\_noise} & \ref{sec:noise} & density matrix and trajectories\\
+  \texttt{03\_time\_evolution} & \ref{sec:evolution} & product formulas, Lanczos\\
+  \texttt{04\_clifford} & \ref{sec:stabilizer} & 1000-qubit GHZ state, $T$ gates\\
+  \texttt{05\_matrix\_product\_states} & \ref{sec:tn} & entanglement, truncation, 60 qubits\\
+  \texttt{06\_tensor\_networks} & \ref{sec:tn} & contraction orders, 100 qubits, slicing\\
+  \texttt{07\_free\_fermions} & \ref{sec:fermions} & light cone in 201 qubits\\
+  \texttt{08\_pauli\_propagation} & \ref{sec:pauli} & truncation and noise\\
+  \texttt{09\_one\_circuit} & \ref{sec:choosing} & six methods on the same circuit\\
+  \texttt{10\_complexity} & \ref{sec:complexity} & counting solutions, growth of memory\\
+  \texttt{11\_by\_hand} & green boxes & check of all examples worked by hand\\
+  \texttt{12\_quantum\_advantage} & \ref{sec:advantage} & Simon's problem, random circuit sampling\\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+The simulators in \texttt{simulators.py} need only NumPy; plots, tests and notebooks need the other packages in \texttt{code/requirements.txt}. Each script runs in under a minute on a laptop. The command \texttt{python build.py} rebuilds listings, tables and notebooks. Run \texttt{pytest} to compare every simulator with dense matrices or with an independent simulator, and to check the numbers quoted in the text.
+
+\paragraph{How the code was checked} (1) Every simulator is compared with dense matrices or with a different simulator on random circuits. (2) All results were reproduced from a fresh copy of these files; apart from timings and rounding errors the numbers were identical. (3) We also compared the simulators with PennyLane, for state vectors, noise, stabilizer outcomes and Pauli propagation. (4) The file \texttt{test\_theorems.py} searches for counterexamples to the theorems, for instance random matrices that violate Theorem~\ref{thm:trotter}. (5) We tested the tests. The script \texttt{plant\_bugs.py} plants 30 typical bugs, one at a time, such as a missing complex conjugate or a wrong sign, and checks that at least one test fails. Our first test suite passed on the correct program but noticed only half of these bugs. The present one notices all of them. Passing tests show little unless one knows what they are able to detect.
+
+Timings were measured on a laptop with 10 cores and 16 GiB of memory and will differ on other machines. For serious work use established software. Stim~\cite{gidney} simulates stabilizer circuits, and PennyLane~\cite{pennylane}, among others, offers fast state-vector simulation. Our programs are slower by orders of magnitude, but you can read them in an afternoon.
