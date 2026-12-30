@@ -1,6 +1,6 @@
-# Classical Simulation of Quantum Systems: A Hands-on Introduction
+# Classical Simulation of Quantum Systems: A Hands-on Tutorial Review
 
-How far can an ordinary computer go in imitating a quantum one? Lecture notes with proofs, recipes and hand-worked examples for every method, seven small simulators, and eleven experiments.
+How far can an ordinary computer go in imitating a quantum one? A tutorial review with proofs, recipes and hand-worked examples for every method, solutions to all exercises, seven small simulators, and eleven experiments.
 
 **Read the notes:** [Classical_Simulation_Lecture_Notes.pdf](Classical_Simulation_Lecture_Notes.pdf)
 
@@ -10,12 +10,13 @@ How far can an ordinary computer go in imitating a quantum one? Lecture notes wi
 
     cd code
     pip install -r requirements.txt      # ideally in a fresh environment
-    python 04_clifford.py                # each script takes less than a minute on a laptop
+    python 04_clifford.py                # each script takes up to about a minute on a laptop
     python build.py                      # listings, table, notebooks (or some of them: build.py 04 06)
     python make_concept_figures.py       # explanatory diagrams
     python make_example_figures.py       # illustrations of the hand-worked examples
     pytest -q                            # simulators against dense matrices and each other; quoted numbers
     pytest -q test_theorems.py           # searches for counterexamples to the theorems
+    python compare_pennylane.py          # optional: comparison with PennyLane (pip install pennylane)
     python plant_bugs.py                 # plants 30 bugs and checks that the tests notice them
 
 | Script | Topic |

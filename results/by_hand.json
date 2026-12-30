@@ -47,7 +47,10 @@
     "observable after step 6": true,
     "observable after step 7": true,
     "value in |000>": true,
-    "outcome probabilities of y": true
+    "outcome probabilities of y": true,
+    "MPS: amplitude of 000 in the common example": true,
+    "stabilizer: CNOT maps XZ to -YY": true,
+    "stabilizer: CNOT maps YY to -XZ": true
   },
   "exact": 0.14370940624916564,
   "trotter": {

@@ -1,7 +1,13 @@
 \keeplines{10}
 \section{Noise: density matrices and quantum trajectories}\label{sec:noise}
 
-Real qubits interact with their surroundings. Their state is then a density matrix $\rho$, and noise is a \emph{quantum channel}
+Real qubits interact with their surroundings, and we lose information about them. Suppose we only know that the state is $\ket{\psi_i}$ with probability $q_i$. All predictions then follow from the \emph{density matrix}
+\begin{equation}\label{eq:density}
+  \rho=\sum_iq_i\proj{\psi_i},\qquad\langle O\rangle=\sum_iq_i\bra{\psi_i}O\ket{\psi_i}=\Tr(\rho O).
+\end{equation}
+The last step uses $\bra\psi O\ket\psi=\Tr(\proj\psi O)$. In particular, the outcome $b$ of a measurement has probability $\bra b\rho\ket b$. A density matrix is Hermitian, has trace 1 and no negative eigenvalues. A state that we know exactly is called \emph{pure}, $\rho=\proj\psi$. For example, a fair coin that chooses between $\ket0$ and $\ket1$ gives $\rho=\frac12\Id$, while the superposition $\ket+$ gives $\proj+=\frac12\begin{pmatrix}1&1\\1&1\end{pmatrix}$. Both show 0 and 1 with equal probability. They differ in the off-diagonal entries, which carry the interference.
+
+A gate maps $\rho$ to $U\rho U^{\dagger}$. Noise is a \emph{quantum channel}
 \begin{equation}
   \mathcal E(\rho)=\sum_jK_j\rho K_j^{\dagger},\qquad\sum_jK_j^{\dagger}K_j=\Id .
 \end{equation}
@@ -76,7 +82,7 @@ The probabilities add up to 1. The average is $0.63\cdot\frac37-0.27+0.09+0.03=0
 A single jump destroys the superposition: we then know that the qubits had been in $\ket{111}$. This is why entangled states are so sensitive to noise.
 \end{byhand}
 
-\paragraph{Experiment} A five-qubit circuit with damping $\gamma=0.08$ after every layer has the exact value $\langle Z\rangle=-0.373$ on the first qubit. The average of 6000 trajectories is $-0.367\pm0.008$, in agreement. Figure~\ref{fig:expnoise} shows that single trajectories are nowhere near the average, and that the error decreases as $1/\sqrt K$.
+\paragraph{Experiment} We take five qubits and four layers. Each layer consists of a rotation $R_Y$ by a random angle on every qubit, $CZ$ gates between neighbours, and damping with $\gamma=0.08$ on every qubit. This circuit has the exact value $\langle Z\rangle=-0.373$ on the first qubit. The average of 6000 trajectories is $-0.367\pm0.008$, in agreement. Figure~\ref{fig:expnoise} shows that single trajectories are nowhere near the average, and that the error decreases as $1/\sqrt K$.
 To gain one more digit one needs 100 times as many trajectories.
 
 \begin{figure}[!htb]
@@ -86,6 +92,6 @@ To gain one more digit one needs 100 times as many trajectories.
   \label{fig:expnoise}
 \end{figure}
 
-\begin{exercise}
+\begin{exercise}\label{ex:dephasing}
 The operators $K_j$ of a channel are not unique. For the dephasing channel $\mathcal E(\rho)=(1-p)\rho+pZ\rho Z$ with $p\le\frac12$ find a second set of operators, two of which are proportional to projectors. Do both sets give the same spread $\sigma$ for $O=X$ in the state $\ket+$?
 \end{exercise}

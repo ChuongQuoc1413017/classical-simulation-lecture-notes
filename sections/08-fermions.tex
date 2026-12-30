@@ -33,7 +33,7 @@ If $m\ne k,l$, moving $\gamma_m$ past $\gamma_k\gamma_l$ gives two minus signs. 
 The last product is $iP\gamma_k=-\gamma_k\gamma_l\gamma_k=\gamma_k\gamma_k\gamma_l=\gamma_l$, which gives the first formula. The second follows in the same way from $iP\gamma_l=-\gamma_k\gamma_l\gamma_l=-\gamma_k$.
 \end{proof}
 
-A gate on a $2^{n}$-dimensional space acts as a rotation in a plane of a $2n$-dimensional space. The whole circuit is a real orthogonal matrix of size $2n\times2n$. If you have studied Lie algebras: the generators~\eqref{eq:jw} generate $\mathfrak{so}(2n)$ and not $\mathfrak{su}(2^{n})$. More generally, any circuit whose generators span a Lie algebra of polynomial dimension can be simulated in this spirit~\cite{goh}.
+A gate on a $2^{n}$-dimensional space acts as a rotation in a plane of a $2n$-dimensional space. The whole circuit is a real orthogonal matrix of size $2n\times2n$. If you have studied Lie algebras: the generators~\eqref{eq:jw} generate $\mathfrak{so}(2n)$ and not $\mathfrak{su}(2^{n})$. More generally, circuits whose generators span a Lie algebra of polynomial dimension can be simulated in this spirit, for suitable observables and initial states~\cite{goh}.
 
 \begin{corollary}
 Define $G_{kl}=i\langle\gamma_k\gamma_l\rangle$ for $k\ne l$ and $G_{kk}=0$. This matrix is real and antisymmetric. A gate acts on it as $G\mapsto RGR^{T}$, where $R$ is the rotation~\eqref{eq:rot}, at cost $O(n)$. So $\langle X_j\rangle=G_{2j-1,2j}$ and $\langle Z_jZ_{j+1}\rangle=G_{2j,2j+1}$ after $m$ gates cost $O(mn+n^{2})$, whatever the entanglement.
@@ -88,8 +88,8 @@ and $\langle X_2\rangle=\frac14$ is unchanged, as it must be for a rotation abou
 The matrix has 15 independent entries, against 8 amplitudes for the state vector: for three qubits the method is a loss. For 201 qubits it is a $402\times402$ matrix against $2^{201}$ amplitudes.
 \end{byhand}
 
-\paragraph{Experiment} We flip one spin in the middle of 201 and evolve with the critical Ising chain ($J=h=1$, $g=0$). Figure~\ref{fig:lightcone} shows the change of $\langle X_j\rangle$. It spreads with a definite speed, like light in a cone. The energies of the free particles are $\varepsilon(q)=2\sqrt{J^{2}+h^{2}-2Jh\cos q}$, and the maximal speed is $2\min(J,h)=2$. To measure a speed we must decide where the front is. If we call ``front'' the farthest site with at least $30\%$, $10\%$, $3\%$ or $1\%$ of the largest signal, the measured speeds are $1.93$, $1.96$, $1.98$ and $2.00$. They approach the theoretical value as the threshold is lowered.
-More than ten sites outside the cone the signal is below $10^{-10}$. (A measured number that depends on a choice should be reported together with that choice.)
+\paragraph{Experiment} We flip one spin in the middle of 201 and evolve with the critical Ising chain ($J=h=1$, $g=0$) in second-order steps of length $0.1$. Figure~\ref{fig:lightcone} shows the change of $\langle X_j\rangle$. It spreads with a definite speed, like light in a cone. The energies of the free particles are $\varepsilon(q)=2\sqrt{J^{2}+h^{2}-2Jh\cos q}$, and the maximal speed is $2\min(J,h)=2$. To measure a speed we must decide where the front is. If we call ``front'' the farthest site with at least $30\%$, $10\%$, $3\%$ or $1\%$ of the largest signal, and fit a straight line to its position from $t=10$ to $40$, the measured speeds are $1.93$, $1.96$, $1.98$ and $2.00$. It is tempting to stop here, because the last value is exactly the theoretical one. But the series goes on: with $0.3\%$, $0.1\%$ and $0.01\%$ we find $2.01$, $2.02$ and $2.04$. The front is not sharp, and a small threshold follows the weak signal ahead of it. This is an effect of the finite time. For a chain and a time twice as long, the last value drops from $2.04$ to $2.02$. The time step matters at this precision, too: without it, the values for $1\%$ and $0.01\%$ would be $2.01$ and $2.05$. And if the fit starts at $t=5$ or $20$ instead of $10$, the value for $0.01\%$ is $2.05$ or $2.03$. The perfect agreement at $1\%$ was a coincidence.
+Up to time 40, more than ten sites outside the cone the signal is below $10^{-10}$. (A measured number that depends on a choice should be reported together with that choice.)
 
 \begin{figure}[!htb]
   \centering
@@ -104,8 +104,8 @@ An early version of our code rotated in the wrong direction. It passed all tests
 
 \subsection{What breaks the method}
 
-The longitudinal field does. $Z_j$ is a product of $2j-1$ operators $\gamma$, not of two, and a gate $R_Z$ no longer acts as a rotation in $2n$ dimensions. The particles \emph{interact}. Adding gates beyond nearest neighbours has the same effect: matchgates on neighbouring qubits are easy, but together with the exchange (SWAP) of two qubits they are universal for quantum computing~\cite{jozsa}.
+The longitudinal field does. $Z_j$ is a product of $2j-1$ operators $\gamma$, not of two, and a gate $R_Z$ no longer acts as a rotation in $2n$ dimensions. The particles \emph{interact}. (A field on the first qubit alone is harmless: $Z_1=\gamma_1$ is a single operator, and single operators and products of two still generate an algebra of polynomial dimension.) Adding gates beyond nearest neighbours has the same effect: matchgates on neighbouring qubits are easy, but together with the exchange (SWAP) of two qubits they are universal for quantum computing~\cite{jozsa}.
 
-\begin{exercise}
+\begin{exercise}\label{ex:majorana}
 Verify~\eqref{eq:jw}. Then show that $\langle Y_jZ_{j+1}\rangle=-G_{2j-1,2j+1}$.
 \end{exercise}

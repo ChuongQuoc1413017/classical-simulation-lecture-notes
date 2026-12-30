@@ -3,7 +3,7 @@
 
 \subsection{One circuit, six simulators}\label{sec:onecircuit}
 
-We now run the same task through all pure-state methods. A chain of 12 qubits starts in $\ket{+\cdots+}$. Each round applies $R_{ZZ}(\phi)$ to all neighbours and then $R_X(\theta)$ and $R_Z(\gamma)$ to all qubits, and we compute $\langle X_j\rangle$ for all $j$. We choose Clifford angles ($\phi=\theta=\pi/2$, $\gamma=0$, 12 rounds), free-fermion angles ($\phi=0.9$, $\theta=0.7$, $\gamma=0$, 4 rounds) and generic angles ($\gamma=0.4$, 4 rounds). The table shows the order of magnitude of the
+We now run the same task through six methods. A chain of 12 qubits starts in $\ket{+\cdots+}$. Each round applies $R_{ZZ}(\phi)$ to all neighbours and then $R_X(\theta)$ and $R_Z(\gamma)$ to all qubits, for four rounds. We compute $\langle X_j\rangle$ and $\langle Z_j\rangle$ for all qubits, and $\langle Y_jZ_{j+1}\rangle$ and $\langle Z_jZ_{j+1}\rangle$ for all neighbours. Every gate has its own angle. In the Clifford case all $\phi$ and $\theta$ are random multiples of $\pi/2$ and $\gamma=0$; we test eight such circuits. In the free-fermion case $\phi$ and $\theta$ are random numbers between $0.4$ and $1.2$, again with $\gamma=0$. In the generic case, $\gamma$ is a random number between $0.2$ and $0.8$ in addition. The table shows the order of magnitude of the
 largest deviation from the state vector.
 
 \begin{center}
@@ -16,10 +16,12 @@ largest deviation from the state vector.
 \end{tabular}
 \end{center}
 
-Six programs that share almost no code agree to about 15 digits. For research this is the most valuable property of having several methods.
+All six programs, which share almost no code, agree to about 15 digits wherever they apply. Such an agreement is worth only as much as the test. An earlier version of this table used a Clifford circuit that returned exactly to its initial state, so a program that ignored all gates would have passed. It also measured only $\langle X_j\rangle$, which cannot detect the wrong sign of Section~\ref{sec:fermions}. So we now ask first what a mistake would change. Leaving out all gates, applying the rounds in reverse order, or reversing all angles or only $\phi$, $\theta$ or $\gamma$ changes some value by at least $0.38$. We also left out single gates, one at a time. In the free-fermion and the generic circuit this is always noticed. In the Clifford circuits it is \emph{not} noticed in 232 of 580 cases, because most expectation values of a stabilizer state are 0 and remain 0. The stabilizer program therefore needs its own tests, in which the full state is compared (Appendix~\ref{app:code}).
 
-\paragraph{Sixty qubits} For the generic circuit on 60 qubits a state vector is impossible. After four rounds, however, the middle qubit has met only its nearest neighbours. Contracting the network inside its causal cone gives the exact value $\langle X\rangle=0.21880$, which serves as a reference for the approximate methods. The MPS has an error of $4\times10^{-3}$ for $\chi=4$ and $2\times10^{-7}$ for $\chi=8$. Pauli propagation has an error of $3\times10^{-2}$ when coefficients below $10^{-2}$ are dropped, and
-$2\times10^{-5}$ for a cutoff of $10^{-5}$. A large number of qubits is not what makes a problem difficult.
+The table compares \emph{exact} calculations: nothing essential is truncated. It is evidence that the programs are right, not that an approximation can be trusted. One entry is not a calculation: for free fermions $\langle Z_j\rangle=0$ follows from a symmetry.
+
+\paragraph{Sixty qubits} A state vector of 60 qubits is impossible. But who needs it? All gates $R_{ZZ}$ of one round commute, so in each round only direct neighbours can influence a qubit. After four rounds of the generic circuit, $\langle X\rangle$ of the middle qubit depends on four neighbours on each side. A state vector of these nine qubits gives the exact value $0.21880$. (The rule of Proposition~\ref{prop:cone} does not know that the gates commute. Our program therefore keeps more qubits than necessary when it contracts the network, but it finds the same value.) For this test all rounds have the same angles, $\phi=0.9$, $\theta=0.7$, $\gamma=0.4$. We use the value as a reference for the approximate methods, which here work on all 60 qubits. The MPS has an error of $4\times10^{-3}$ for $\chi=4$ and $2\times10^{-7}$ for $\chi=8$. Pauli propagation has an error of $3\times10^{-2}$ when coefficients below $10^{-2}$ are dropped, and
+$2\times10^{-5}$ for a cutoff of $10^{-5}$. A large number of qubits is not what makes a problem difficult. For a harder test, in which the cone soon covers the whole chain, see Figure~\ref{fig:expmps} (right).
 
 \paragraph{The same circuit, by hand} The green boxes contain six views of the common example of Section~\ref{sec:example}. It is worth placing them side by side:
 \begin{center}
@@ -32,40 +34,98 @@ $2\times10^{-5}$ for a cutoff of $10^{-5}$. A large number of qubits is not what
   Sum over paths & 2 paths, one at a time & weight of one path\\
   Stabilizer & 3 Pauli words with signs & not possible; we used $S$ instead\\
   Tensor contraction & tensors with at most 3 indices & entry of a vector\\
-  MPS & singular values & does not change them\\
+  MPS & two matrices for each qubit & multiplies one of the matrices\\
   Pauli propagation & at most 2 Pauli words & splits one word into two\\
   \bottomrule
 \end{tabular}
 \end{center}
 
-\subsection{A guide}
+\subsection{A guide}\label{sec:guide}
+
+Three questions come first.
+\begin{enumerate}
+  \item \textbf{Which task?} One amplitude, samples, or an expectation value? The best method for one can be useless for another. Pauli propagation, for example, gives expectation values and no samples.
+  \item \textbf{How accurate?} If the result will be compared with an experiment, an error below that of the experiment is enough.
+  \item \textbf{Is there noise?} If so, decide between the exact density matrix, which costs as much as $2n$ perfect qubits, and trajectories. Up to about 12 qubits the density matrix is simple and free of statistical errors. Beyond that, use trajectories, or a method that profits from noise.
+\end{enumerate}
 
 \begin{table}[!htb]
 \centering
 \small
-\begin{tabular}{>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{3.5cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{4.0cm}}
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{2.7cm}}
   \toprule
-  Method & Stores & Expensive if there is & Choose it for\\
+  Method & Stores & Good for the task & Expensive if there is & Typical use\\
   \midrule
-  State vector & $2^{n}$ amplitudes & many qubits & anything up to about 30 qubits\\
-  Trajectories & $2^{n}$, repeated & need for high precision & small noisy circuits\\
-  Lanczos, product formulas & $2^{n}$ & many qubits, long times & dynamics of small systems\\
-  Stabilizer & $O(n^{2})$ bits & magic ($T$ gates) & error correction, tests\\
-  MPS & $2n\chi^{2}$ & entanglement & one-dimensional systems, ground states\\
-  Tensor contraction & largest tensor $2^{w}$ & depth and dense connectivity & single amplitudes, shallow circuits\\
-  Free fermions & $2n\times2n$ matrix & interactions & Ising and similar chains\\
-  Pauli propagation & Pauli words & depth, generic angles & local observables, noisy or shallow circuits\\
+  State vector & $2^{n}$ amplitudes & all three & many qubits & up to about 30 qubits\\
+  Density matrix & $4^{n}$ entries & all three, with noise & many qubits & up to about 14 qubits\\
+  Trajectories & $2^{n}$, repeated & samples, expectation values & need for high precision & noisy circuits\\
+  Lanczos, product formulas & $2^{n}$ & all three & many qubits, long times & dynamics of small systems\\
+  Stabilizer & $O(n^{2})$ bits & all three & magic ($T$ gates) & error correction, tests\\
+  Clifford and few $T$ & $2^{O(t)}$ terms & all three & many $T$ gates & up to some tens of $T$ gates\\
+  MPS & $2n\chi^{2}$ numbers & all three & entanglement & chains, ground states\\
+  Tensor contraction & largest tensor $2^{w}$ & amplitudes, local expectation values & depth, dense connectivity & shallow circuits\\
+  Free fermions & $2n\times2n$ matrix & expectation values, samples & interactions & Ising and similar chains\\
+  Pauli propagation & Pauli words & expectation values & depth, generic angles & noisy or shallow circuits\\
   \bottomrule
 \end{tabular}
-\caption{Methods, their memory, and the resource that limits them.}
+\caption{Methods, their memory, the tasks they suit, and the resource that limits them. The sizes are rough values for a laptop.}
 \label{tab:guide}
 \end{table}
 
-Table~\ref{tab:guide} gives a first orientation. In practice: (1) reduce the circuit to its causal cone; (2) look for structure, namely Clifford gates, free fermions, a chain; (3) if fewer than 30 qubits remain, use the state vector; (4) otherwise use two different approximate methods, increase their accuracy, and trust the result only when both converge to the same value.
+Then proceed as follows (Table~\ref{tab:guide}).
+\begin{enumerate}
+  \item For a local expectation value, reduce the circuit to its causal cone. For samples of all qubits this does not help.
+  \item Look for structure: Clifford gates, free fermions, a chain.
+  \item If few qubits remain, use the state vector. One vector of $n$ qubits needs $2^{n+4}$ bytes, a careful program needs two of them, and ours briefly needs three. A computer with 16\,GiB of memory therefore reaches 28 qubits in practice, or 29 in single precision.
+  \item Otherwise use two different approximate methods and increase their accuracy. Do not trust the result before both converge to the same value. Even then, agreement is a strong hint and not a proof.
+\end{enumerate}
 
-\paragraph{Methods not covered} Two important families are missing here. \emph{Quantum Monte Carlo} samples configurations with probabilities given by the quantum system. It is excellent for many equilibrium problems, but for most fermionic and frustrated systems the ``probabilities'' become negative. This \emph{sign problem} is NP-hard in general~\cite{troyer}. \emph{Neural quantum states} represent the amplitudes by a neural network that is optimized by sampling~\cite{carleo}. They can describe strong entanglement, but there is no simple
-guarantee for their accuracy.
+\paragraph{How to obtain samples} With a state vector or a stabilizer state we can measure directly. An MPS is sampled qubit by qubit in one sweep (Section~\ref{sec:tn}). Free fermions remain free fermions when an operator $i\gamma_k\gamma_l$ such as $X_j$ is measured, so one can measure all $X_j$ one after the other. A tensor network gives amplitudes. To sample from it, compute the probabilities of the first bit, choose it, continue with the second, and so on; each bit requires new contractions.
 
-\begin{exercise}
-Take the circuit of Section~\ref{sec:onecircuit} with generic angles and increase the number of rounds. Predict from Table~\ref{tab:guide} which method fails first, and test your prediction with \texttt{09\_one\_circuit.py}.
+\paragraph{Established software} Our programs are for learning. Table~\ref{tab:software} lists maintained alternatives. Before comparing results, check two conventions: which qubit is the first in a bit string (programs disagree), and whether $R_P(\theta)$ contains $\theta/2$ or $\theta$.
+
+\begin{table}[!htb]
+\centering
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}p{8.4cm}}
+  \toprule
+  Method & Program\\
+  \midrule
+  State vector, density matrix & Qiskit Aer, part of the Qiskit project~\cite{qiskit}; PennyLane~\cite{pennylane}\\
+  Clifford and few $T$ & Qiskit Aer (method \texttt{extended\_stabilizer})\\
+  Open systems and trajectories & QuTiP~\cite{qutip}\\
+  Stabilizer & Stim~\cite{gidney}\\
+  MPS and other tensor networks & ITensor~\cite{itensor}; Qiskit Aer for circuits\\
+  Contraction of large networks & cotengra, from the authors of~\cite{gray}\\
+  Free fermions & F\_utilities, described in~\cite{surace}\\
+  Pauli propagation & PauliPropagation.jl~\cite{rudolph}\\
+  \bottomrule
+\end{tabular}
+\caption{Established programs for the methods of these notes. The list is a starting point and not a ranking; a survey of more than 150 programs is given in~\cite{young}.}
+\label{tab:software}
+\end{table}
+
+\subsection{Further methods}\label{sec:further}
+
+The following methods are not explained in this text. We mention them so that the reader knows where to look.
+
+\paragraph{Extensions of the methods above}
+\begin{itemize}
+  \item \textbf{Time evolution of MPS.} Instead of applying gates, the time-dependent variational principle projects the exact motion onto the set of states with fixed $\chi$~\cite{tdvp}. It also handles long-range interactions.
+  \item \textbf{Clifford plus a few $T$ gates.} The decomposition into stabilizer states began with~\cite{bravyiSmith} and was developed in~\cite{bravyiGosset,bravyi}. Rewriting the circuit with the graphical ZX calculus reduces the number of terms~\cite{kissinger}. Clifford circuits can also be combined with MPS, so that only the entanglement that they cannot remove has to be stored~\cite{camps}.
+  \item \textbf{Almost free fermions.} A few gates that are not free can be treated like a few $T$ gates in a Clifford circuit~\cite{dias}.
+  \item \textbf{Mixed states.} Density matrices, too, can be written as a chain of tensors~\cite{mpdo}.
+  \item \textbf{Pauli propagation} has several roots, among them~\cite{rall,gaoDuan,lowesa}. The versions differ in what they drop.
+  \item \textbf{Decision diagrams} store repeated parts of a state vector only once. For a comparison with tensor networks see~\cite{burgholzer}.
+\end{itemize}
+
+\paragraph{Other systems and other ideas}
+\begin{itemize}
+  \item \textbf{Bosons.} Light in networks of beam splitters has a theory parallel to that of free fermions. Gaussian states with Gaussian operations and measurements are easy to simulate~\cite{bartlett}. Counting photons makes the problem hard, which is the basis of boson sampling (Section~\ref{sec:hardsampling}).
+  \item \textbf{Quantum Monte Carlo} samples configurations with probabilities given by the quantum system. It is excellent for many equilibrium problems, but for most fermionic and frustrated systems the ``probabilities'' become negative. This \emph{sign problem} is NP-hard in general~\cite{troyer}.
+  \item \textbf{Neural quantum states} represent the amplitudes by a neural network that is optimized by sampling~\cite{carleo}. They can describe strong entanglement, but there is no simple guarantee for their accuracy.
+\end{itemize}
+
+\begin{exercise}\label{ex:rounds}
+Take the circuit of Section~\ref{sec:onecircuit} with generic angles and 12 qubits, and increase the number of rounds from 2 to 10. Use an MPS with $\chi=16$ and Pauli propagation with a cutoff of $10^{-3}$. Which method is the first whose error in $\langle X\rangle$ of qubit 7 exceeds $0.01$? Predict the answer with Table~\ref{tab:guide}, and test it with the notebook \texttt{09\_one\_circuit}.
 \end{exercise}

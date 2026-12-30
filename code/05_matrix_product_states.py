@@ -41,6 +41,26 @@ for chi in chis:
 print("chi, true fidelity, product of kept weights:"); [print(f"  {c:4d}  {a:.4f}  {b:.4f}") for c, a, b in zip(chis, true_f, predicted)]
 
 # %% [markdown]
+# The product of the kept weights is only an estimate. In a smooth time evolution the errors of successive steps can add up in the same direction. We repeat the comparison for the Ising chain of the next experiment, on 14 qubits at $t=6$.
+
+# %%
+def ising_step(n, dt, J, h):
+    """The gates of one second-order step."""
+    ux, uz = rotation(X, -h * dt), rotation(np.kron(Z, Z), -2 * J * dt)
+    return [(ux, [q]) for q in range(n)] + [(uz, [i, i+1]) for i in range(n - 1)] + [(ux, [q]) for q in range(n)]
+
+q_chis, q_true, q_pred, step = [4, 8, 16, 32, 64, 128], [], [], ising_step(n, 0.1, 1.0, 0.5); psi = np.full(2**n, 2 ** (-n / 2), complex)
+for _ in range(60):
+    for U, q in step: psi = apply_gate(psi, U, q)
+for chi in q_chis:
+    m, p = MPS([np.ones(2) / np.sqrt(2)] * n, chi=chi), 1.0
+    for _ in range(60):
+        for U, q in step:
+            before = m.discarded; m.gate1(U, q[0]) if len(q) == 1 else m.gate2(U, q[0]); p *= 1 - (m.discarded - before)
+    q_true.append(abs(np.vdot(m.vector(), psi)) ** 2); q_pred.append(p)
+print("time evolution: chi, true fidelity, product of kept weights:"); [print(f"  {c:4d}  {a:.4f}  {b:.4f}") for c, a, b in zip(q_chis, q_true, q_pred)]
+
+# %% [markdown]
 # ### Sixty qubits, checked against free fermions
 # Quench of the transverse-field Ising chain from $|{+}\cdots{+}\rangle$, second-order product formula. Both methods use the same gates.
 
@@ -67,7 +87,9 @@ fig, ax = plt.subplots(1, 3, figsize=(7.2, 2.4))
 for (s, v), c, lab in zip(growth.items(), (RED, VIOLET, BLUE), ("random", "weak", "very weak")):
     ax[0].plot(v, color=c); ax[0].text(depth + .5, v[-1], lab, color=c, fontsize=8, va="center")          # label at the end of the line
 ax[0].plot([0, depth], [n/2, n/2], color=GREY, lw=.8, ls=":"); ax[0].text(0, n/2 + .15, "maximum", color=GREY, fontsize=8, va="bottom"); ax[0].set(xlabel="depth", ylabel="entropy (bits)", title="14 qubits", xlim=(-.5, 24), ylim=(-.3, 8), xticks=[0, 8, 16])
-ax[1].semilogx(chis, true_f, "o", color=BLUE, ms=5, label="true"); ax[1].semilogx(chis, predicted, "x", color=RED, ms=5, label="predicted"); ax[1].set(xlabel=r"bond dimension $\chi$", ylabel="fidelity", title="depth 12"); ax[1].legend(fontsize=8)
+for t_f, p_f, c in ((true_f, predicted, BLUE), (q_true, q_pred, RED)): ax[1].semilogx(chis, t_f, "o", color=c, ms=4.5); ax[1].semilogx(chis, p_f, "x", color=c, ms=5.5)
+ax[1].text(4.2, .02, "random gates", color=BLUE, fontsize=8, va="center"); ax[1].text(150, .60, "time evolution", color=RED, fontsize=8, ha="right"); ax[1].text(150, .30, r"$\circ$ true   $\times$ product", color="0.3", fontsize=8, ha="right")
+ax[1].set(xlabel=r"bond dimension $\chi$", ylabel="fidelity", title="14 qubits", ylim=(-.05, 1.06))
 for (c, e), col in zip(error.items(), (RED, "#c77f2a", VIOLET, BLUE)): ax[2].semilogy(time_axis[1:], np.maximum(e[1:], 1e-13), color=col, lw=1.1, label=rf"$\chi={c}$")
 ax[2].set(xlabel="time", ylabel=r"error of $\langle X\rangle$", title="60 qubits"); ax[2].legend(fontsize=7, loc="lower right"); fig.tight_layout(w_pad=.6); save_figure(fig, "exp-mps")
-save_results("mps", growth={str(k): v for k, v in growth.items()}, chis=chis, true=true_f, predicted=predicted, error={str(k): v for k, v in error.items()}, S_mid=S_mid)
+save_results("mps", growth={str(k): v for k, v in growth.items()}, chis=chis, true=true_f, predicted=predicted, evolution_true=q_true, evolution_predicted=q_pred, error={str(k): v for k, v in error.items()}, S_mid=S_mid)

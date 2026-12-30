@@ -25,7 +25,7 @@ A word either stays or splits into two, like a path in Section~\ref{sec:statevec
 \begin{enumerate}
   \item Write the observable as a list of Pauli words with coefficients.
   \item Take the \emph{last} gate of the circuit first and work backwards.
-  \item For each word: if it commutes with the generator $P$ of the gate, leave it. If it anticommutes, replace $Q$ by $\cos\theta\,Q$ and add the new word $iPQ$ with the factor $\sin\theta$.
+  \item For each word: if it commutes with the generator $P$ of the gate, leave it. If it anticommutes, replace $Q$ by $\cos\theta\,Q$ and add the new word $iPQ$ with the factor $\sin\theta$. For a Clifford gate such as $H$ or CNOT, replace the word according to the table of Section~\ref{sec:stabilizer}, with its sign.
   \item Add the coefficients of equal words.
   \item Truncate: delete words with a very small coefficient or a very large weight.
   \item At the beginning of the circuit, add the coefficients of all words that contain only $\Id$ and $Z$. This is the expectation value in $\ket{0^{n}}$.
@@ -60,7 +60,7 @@ We follow $Z_1Z_2Z_3$ backwards through the common example and write only the le
 Compare the effort: two words instead of eight amplitudes, and qubits 2 and 3 disappeared from the calculation halfway. With 100 qubits in the chain there would still be only two words. On the other hand, we obtained a single expectation value and know nothing else about the state.
 \end{byhand}
 
-\subsection{Why truncation can work}
+\subsection{Why truncation can work}\label{sec:truncation}
 
 Three effects help. First, by the causal cone, words start small and grow slowly in shallow circuits. Second, for most choices of angles, the heavy words contribute little to the final value. It has been proved that for a large class of random circuits without noise, low-weight words suffice to estimate expectation values with small average error~\cite{angrisani}. Third, noise.
 
@@ -72,10 +72,10 @@ Let every qubit pass through depolarizing noise, $\mathcal E(\rho)=(1-p)\rho+p\,
 The noise mixes in the state $\frac\Id2$, in which $X$, $Y$ and $Z$ have expectation value 0. For one qubit and every observable $A$ we have $\Tr(\mathcal E(\rho)A)=(1-p)\Tr(\rho A)+\frac p2\Tr\rho\,\Tr A=\Tr\bigl(\rho\,[(1-p)A+\tfrac p2\Tr(A)\,\Id]\bigr)$, and the bracket is the observable in the Heisenberg picture. For $A=\Id$, with trace 2, the bracket is $\Id$. For $A=X,Y,Z$, with trace 0, it is $(1-p)A$. Since the noise acts on each qubit separately, the factors multiply, and we obtain one factor $1-p$ for each of the $w$ non-trivial letters.
 \end{proof}
 
-A word that is heavy in each of $D$ noisy layers is suppressed by $(1-p)^{wD}$. This idea leads to polynomial-time algorithms for sampling from noisy random circuits~\cite{aharonov} and, for constant noise and averaged over input states, for expectation values of arbitrary noisy circuits~\cite{schuster}. A quantum computer without error correction is in a race not only against other computers but against its own noise.
+A word that is heavy in each of $D$ noisy layers is suppressed by $(1-p)^{wD}$. This idea leads to two efficient classical algorithms for depolarizing noise of constant strength on every qubit in every layer. One samples from noisy random circuits, provided that their output spreads over many strings; its authors do not consider it practical~\cite{aharonov}. The other estimates expectation values of arbitrary circuits with a small error on average over input states, if the observable consists of not too many Pauli words~\cite{schuster}. The type of noise matters. Amplitude damping (Section~\ref{sec:noise}) pulls every qubit towards $\ket0$ instead of $\frac\Id2$, and the second result does not extend to it for arbitrary circuits. A quantum computer without error correction is in a race not only against other computers but against its own noise.
 
-\paragraph{Experiment} We use the kicked Ising model on a $3\times4$ grid: five rounds of $R_X(\theta)$ on all qubits and $R_{ZZ}(-\pi/2)$ on all bonds, a small version of a well-known experiment (Section~\ref{sec:race}). Figure~\ref{fig:exppauli} (left) shows that dropping coefficients below $10^{-2}$, $10^{-3}$ and $10^{-4}$ gives a largest error of $0.15$, $0.046$ and $0.0034$. The method converges to the exact curve. Be aware of the price: the last
-case needs up to $1.3$ million words, while the state vector has $4096$ entries. For 12 qubits Pauli propagation is the \emph{wrong} choice. Its cost depends on the depth and the angles, not directly on $n$, so it can win for large and shallow circuits. The right panel shows the effect of noise. If only words of weight up to 7 are kept, the relative error is $57\%$ without noise, $8\%$ for $p=0.1$ and $1\%$ for $p=0.2$.
+\paragraph{Experiment} We use the kicked Ising model on a $3\times4$ grid and measure $Z$ on a site with four neighbours: five rounds of $R_X(\theta)$ on all qubits and $R_{ZZ}(-\pi/2)$ on all bonds, a small version of a well-known experiment (Section~\ref{sec:race}). Figure~\ref{fig:exppauli} (left) shows that dropping coefficients below $10^{-2}$, $10^{-3}$ and $10^{-4}$ gives a largest error of $0.15$, $0.046$ and $0.0034$. The method converges to the exact curve. Be aware of the price: the last
+case needs up to $1.3$ million words, while the state vector has $4096$ entries. For 12 qubits Pauli propagation is the \emph{wrong} choice. Its cost depends on the depth and the angles, not directly on $n$, so it can win for large and shallow circuits. The right panel shows the effect of noise. If only words of weight up to 7 are kept, the relative error is $57\%$ without noise, $8\%$ for $p=0.1$ and $1\%$ for $p=0.2$. (With noise, the reference is Pauli propagation without a limit on the weight and with a cutoff of $10^{-5}$.)
 
 \begin{figure}[!htb]
   \centering
@@ -84,6 +84,6 @@ case needs up to $1.3$ million words, while the state vector has $4096$ entries.
   \label{fig:exppauli}
 \end{figure}
 
-\begin{exercise}
+\begin{exercise}\label{ex:plateau}
 In Figure~\ref{fig:exppauli} (right) the error does not change between $w=2$ and $w=4$. Start from $Z$ on a site with four neighbours and move backwards: first through the gates $R_{ZZ}$, then $R_X$, then again $R_{ZZ}$. Which weights appear? Explain the plateau.
 \end{exercise}

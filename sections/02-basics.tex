@@ -30,7 +30,7 @@ Let a circuit $U$ on $n$ qubits start in $\ket{0^{n}}$.
 \end{itemize}
 \end{definition}
 
-A quantum computer itself can do only the last two. Strong simulation asks for more than nature provides, and we will see in Section~\ref{sec:complexity} that it is much harder. If all marginal probabilities can be computed, then one can also sample: draw the first bit, then the second given the first, and so on.
+A quantum computer itself is only known to do the last two efficiently. Strong simulation asks for more than a measurement provides, and we will see in Section~\ref{sec:complexity} that it is much harder. If all marginal probabilities can be computed, then one can also sample: draw the first bit, then the second given the first, and so on.
 A method is called \emph{efficient} if its cost grows at most polynomially in the number of qubits and gates.
 
 \subsection{Two pictures}
@@ -80,6 +80,6 @@ for the phase of the $T$ gate. The question is always the same: what is $\langle
 
 All numbers in the green boxes are checked by the notebook \texttt{11\_by\_hand}.
 
-\begin{exercise}
+\begin{exercise}\label{ex:ghz}
 Show that $\ket{\mathrm{GHZ}}=\frac1{\sqrt2}(\ket{0^{n}}+\ket{1^{n}})$ is prepared by one $H$ and $n-1$ CNOT gates. Which gates lie in the causal cone of $Z$ on the first qubit? Which lie in that of $X^{\otimes n}$?
 \end{exercise}

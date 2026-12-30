@@ -34,7 +34,7 @@ z = (values.mean() - exact) / (values.std(ddof=1) / np.sqrt(K))
 print(f"{K} trajectories: {values.mean():.4f} +- {values.std(ddof=1)/np.sqrt(K):.4f}; deviation from exact value: {z:.1f} standard errors")
 
 fig, ax = plt.subplots(1, 2, figsize=(6.4, 2.4))
-ax[0].hist(values, 40, color=BLUE, alpha=.7); ax[0].axvline(exact, color=RED, lw=1.5, label="exact average"); ax[0].set(xlabel=r"$\langle Z_0\rangle$ of one trajectory", ylabel="count"); ax[0].legend(fontsize=8, loc="upper right")
+ax[0].hist(values, 40, color=BLUE, alpha=.7); ax[0].axvline(exact, color=RED, lw=1.5, label="exact average"); ax[0].set(xlabel=r"$\langle Z_1\rangle$ of one trajectory", ylabel="count"); ax[0].legend(fontsize=8, loc="upper right")
 ax[1].loglog(counts, rms, "o", color=BLUE, ms=4); ax[1].loglog(counts, values.std() / np.sqrt(counts), color=GREY, lw=1, label=r"$\sigma/\sqrt{K}$"); ax[1].set(xlabel="trajectories $K$", ylabel="typical error"); ax[1].legend()
 fig.tight_layout(); save_figure(fig, "exp-noise")
 save_results("noise", exact=exact, mean=values.mean(), error=values.std(ddof=1)/np.sqrt(K), z=z, sigma=values.std(ddof=1), K=K)

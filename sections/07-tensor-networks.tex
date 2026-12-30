@@ -20,9 +20,9 @@ The state-vector method is one particular order: first all inputs, then gate aft
 \begin{steps}{tensor network contraction}
 \begin{enumerate}
   \item Draw the circuit. Replace every input by a vector, every gate by a tensor, and every output by a vector $\bra{b_j}$. For an expectation value draw the circuit, the observable, and the reversed circuit.
-  \item Remove what cancels: gates outside the causal cone.
+  \item For an expectation value, remove what cancels: all gates outside the causal cone. (In an amplitude nothing cancels.)
   \item Merge small tensors into their neighbours. One-qubit gates can always be absorbed without creating a larger tensor.
-  \item Choose the pair whose contraction gives the smallest result. Sum over the shared indices and replace the pair by the result.
+  \item Choose the pair whose contraction adds the least memory: the size of the result minus the sizes of the pair. Sum over the shared indices and replace the pair by the result.
   \item Repeat until one number is left. The largest tensor on the way determines the memory.
 \end{enumerate}
 \end{steps}
@@ -116,17 +116,18 @@ The weights satisfy $0\le w_k\le1$ and $\sum_kw_k\le\Tr\Pi\le\chi'$. In other wo
 The truncated state $\ket{\psi'}=\frac1{\sqrt{1-\epsilon}}\sum_{k\le\chi'}s_k\ket{l_k}\ket{r_k}$ reaches this bound, because its overlap is $\braket{\psi'}\psi=\frac{1-\epsilon}{\sqrt{1-\epsilon}}=\sqrt{1-\epsilon}$.
 \end{proof}
 
-The simulation is therefore simple: apply a gate, decompose, throw away small $s_k$, repeat~\cite{vidalTime}. The discarded weight $\epsilon$ is known at every step, so the method reports its own error. Multiplying the factors $1-\epsilon$ of all steps gives a surprisingly good estimate of the final fidelity~\cite{zhou}.
+The simulation is therefore simple: apply a gate, decompose, throw away small $s_k$, repeat~\cite{vidalTime}. The discarded weight $\epsilon$ is known at every step, so the method reports the error of each single truncation. How these errors combine is less clear. For random circuits, the product of the factors $1-\epsilon$ is a surprisingly good estimate of the final fidelity~\cite{zhou}. In general it is not, as the experiments below show. What is guaranteed is only that the distances between the states add up at worst, as in the proof of Theorem~\ref{thm:trotter}.
 
 \begin{steps}{matrix product states}
 \begin{enumerate}
   \item Start with a product state. Every tensor $A_i$ is a vector and every bond has dimension 1.
   \item For a one-qubit gate, multiply the vertical index of one tensor.
-  \item For a two-qubit gate, merge the two tensors into one matrix $\Theta$ and apply the gate. Rows are labelled by (left bond, qubit $i$), columns by (qubit $i+1$, right bond).
-  \item Compute the singular values $s_1\ge s_2\ge\dots$ of $\Theta$.
+  \item Before a two-qubit gate, move the \emph{center} to it: starting from both ends of the chain, orthogonalize one tensor after the other (QR decomposition) and pass the remainder on towards the gate. Then the parts to the left and right of the gate are described by orthonormal vectors.
+  \item Merge the two tensors into one matrix $\Theta$ and apply the gate. Rows are labelled by (left bond, qubit $i$), columns by (qubit $i+1$, right bond).
+  \item Compute the singular values $s_1\ge s_2\ge\dots$ of $\Theta$. Thanks to the preceding move they are the Schmidt coefficients of the whole state.
   \item Keep the largest $\chi$ of them and add the squares of the others to the error. Rescale the rest so that $\sum_ks_k^{2}=1$.
   \item Split $\Theta$ again into two tensors.
-  \item If two qubits are not neighbours, move them together with SWAP gates first.
+  \item If two qubits are not neighbours, move them together with SWAP gates first, and move them back afterwards or keep a list of who is where.
 \end{enumerate}
 \end{steps}
 
@@ -156,18 +157,22 @@ Check: $\psi_{000}=A_1^{0}A_2^{0}A_3^{0}=0.8$, $\psi_{111}=0.6$, and for example
 
 \textbf{Entanglement.} At each cut $S=-0.64\log_20.64-0.36\log_20.36=0.94$ bits, close to the maximum of 1 for $\chi=2$.
 
-\textbf{Truncate to $\chi=1$.} Drop $s_2=0.6$ at the first bond. The discarded weight is $\epsilon=0.36$. After rescaling, the state is $\ket{000}$, and the second bond has nothing left to discard. The fidelity with the true state is $0.8^{2}=0.64=1-\epsilon$, as Theorem~\ref{thm:truncation} states.
+\textbf{Truncate to $\chi=1$.} Drop $s_2=0.6$ at the second bond, as in Figure~\ref{fig:exmpssteps}. The discarded weight is $\epsilon=0.36$. After rescaling, the state is $\ket{000}$, and the first bond has nothing left to discard. The fidelity with the true state is $0.8^{2}=0.64=1-\epsilon$, as Theorem~\ref{thm:truncation} states.
 
 For the common example the same steps give $s=(\frac1{\sqrt2},\frac1{\sqrt2})$ at both cuts. No singular value is small, and nothing can be dropped cheaply.
+
+\textbf{The common example.} Before the last three gates its state is $\frac1{\sqrt2}(\ket{000}+\omega\ket{111})$. As above, two matrices describe each qubit: $A^{0}$ carries the first term and $A^{1}$ the second, and $\omega$ sits in $A^{1}_1$. A Hadamard gate mixes the matrices of its qubit, $B^{0}=\frac1{\sqrt2}(A^{0}+A^{1})$. The amplitude of $000$ is the product $B^{0}_1B^{0}_2B^{0}_3$. The two terms do not mix, so it equals $\frac1{\sqrt2}\bigl(\frac1{\sqrt2}\bigr)^{3}(1+\omega)=\frac{1+\omega}4$, the known result.
 \end{byhand}
 
-\paragraph{Experiments} Figure~\ref{fig:expmps} shows three. Left: entropy grows steadily with depth, quickly for random gates and slowly for gates close to the identity. By Proposition~\ref{prop:entropy} a steady growth of $S$ means an \emph{exponential} growth of $\chi$. Middle: for a random circuit on 14 qubits, the product of the factors $1-\epsilon$ predicts the true fidelity well; at $\chi=32$ they are $0.910$ and $0.909$.
-Right: a chain of 60 qubits evolves under~\eqref{eq:ising} with $J=1,h=0.5,g=0$. No state vector could check this, but the exact method of Section~\ref{sec:fermions} can. For each $\chi$ the result is nearly perfect up to a certain time and then fails quickly. Doubling $\chi$ buys only a constant amount of additional time. This \emph{entanglement barrier} limits all simulations of this kind.
+\paragraph{Samples} An MPS can also be sampled, which is weak simulation. Move the center to qubit 1 and read off the probabilities of its two values. Draw one, fix it, and pass to qubit 2, whose probabilities now depend on the first result. One sweep along the chain gives one bit string at a cost of $O(n\chi^{2})$ (function \texttt{sample\_mps}).
+
+\paragraph{Experiments} Figure~\ref{fig:expmps} shows four. Left: entropy grows steadily with depth, quickly for random gates and slowly for gates close to the identity. By Proposition~\ref{prop:entropy} a steady growth of $S$ means an \emph{exponential} growth of $\chi$. Middle: for a random circuit on 14 qubits, the product of the factors $1-\epsilon$ predicts the true fidelity well (blue); at $\chi=32$ they are $0.910$ and $0.909$. For the time evolution of an Ising chain (red) the same estimate is far too optimistic: at $\chi=4$ the product is $0.56$, but the true fidelity is $0.16$, and at $\chi=8$ the values are $0.81$ and $0.48$. In a smooth evolution the errors of successive steps can point in the same direction and add up. So increase $\chi$ until the result no longer changes, and do not rely on the product.
+Right: a chain of 60 qubits evolves under~\eqref{eq:ising} with $J=1,h=0.5,g=0$, in second-order steps of length $0.1$, like the red points. No state vector could check this, but the exact method of Section~\ref{sec:fermions} can. For each $\chi$ the result is nearly perfect up to a certain time and then fails quickly. Doubling $\chi$ buys only a constant amount of additional time. This \emph{entanglement barrier} limits all simulations of this kind.
 
 \begin{figure}[!htb]
   \centering
   \includegraphics[width=\textwidth]{exp-mps}
-  \caption{Left: entanglement entropy in the middle of 14 qubits. Middle: fidelity of truncated simulations. Right: error of $\langle X\rangle$ in the middle of 60 qubits, relative to the exact solution.}
+  \caption{Left: entanglement entropy in the middle of 14 qubits. Middle: true fidelity of truncated simulations of 14 qubits (circles) and the product of the factors $1-\epsilon$ (crosses), for a random circuit of depth 12 and for an Ising chain at time 6. Right: error of $\langle X\rangle$ in the middle of 60 qubits, relative to the exact solution with the same time steps.}
   \label{fig:expmps}
 \end{figure}
 
@@ -179,10 +184,10 @@ the standard method for one-dimensional materials for thirty years.
 On a two-dimensional lattice the boundary of a region grows with its size, and an MPS needs a bond dimension that is exponential in the width. Networks shaped like the lattice (called PEPS) capture the area law, but contracting them exactly is a \#P-complete problem~\cite{schuch}. In practice one contracts approximately. A fast approximation is \emph{belief propagation}, which treats the surroundings of each tensor as if the lattice were a tree. It works
 very well when loops are unimportant, and we will meet it in Section~\ref{sec:race}.
 
-\begin{exercise}
+\begin{exercise}\label{ex:ghzmps}
 Find $\chi$ and $S$ for the GHZ state at every cut, and write it as an MPS. Compare with a state of $n/2$ Bell pairs, first between neighbours, then between qubits $j$ and $n+1-j$.
 \end{exercise}
 
-\begin{exercise}
+\begin{exercise}\label{ex:cone}
 In the network of Figure~\ref{fig:pictures} (right), every gate outside the cone cancels against its inverse. Draw the network for $\bra\psi O\ket\psi$ and show this graphically.
 \end{exercise}

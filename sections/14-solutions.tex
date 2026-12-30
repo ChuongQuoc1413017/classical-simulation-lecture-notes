@@ -1,0 +1,33 @@
+\section{Solutions to the exercises}\label{app:solutions}
+
+\newcommand{\sol}[1]{\par\medskip\noindent\textbf{Exercise~\ref{#1}.}\ }
+
+\sol{ex:ghz} $H_1$ gives $\frac1{\sqrt2}(\ket{0\cdots0}+\ket{10\cdots0})$. Then $\mathrm{CNOT}_{12},\mathrm{CNOT}_{23},\dots,\mathrm{CNOT}_{n-1,n}$ copy the first bit along the chain. For $Z$ on the first qubit, the rule of Proposition~\ref{prop:cone} deletes all gates except $\mathrm{CNOT}_{12}$ and $H_1$. (In fact $Z_1$ commutes with this CNOT too, but the rule does not look inside gates.) For $X^{\otimes n}$ all gates are in the cone.
+
+\sol{ex:memory} One vector: $2^{50}/2^{4}=2^{46}$ amplitudes, hence 46 qubits, and 47 with 8 bytes. Two vectors: 45 and 46. Half the precision gains a single qubit.
+
+\sol{ex:dephasing} Take $K_0=\sqrt{1-2p}\,\Id$, $K_1=\sqrt{2p}\,\proj0$, $K_2=\sqrt{2p}\,\proj1$. This is the same channel because $\proj0\rho\proj0+\proj1\rho\proj1=\frac12(\rho+Z\rho Z)$. Both sets give the average $\langle X\rangle=1-2p$ in $\ket+$. With the first set each trajectory ends in $\ket+$ or $\ket-$, so $\langle X\rangle=\pm1$ and $\sigma^{2}=1-(1-2p)^{2}=4p(1-p)$. With the second it is 1 with probability $1-2p$ and otherwise 0, so $\sigma^{2}=2p(1-2p)$. This is smaller: the choice of the $K_j$ influences the statistical error.
+
+\sol{ex:trotter} The terms $Z_jZ_{j+1}$ and $Z_j$ commute with all $X_k$ except those on their own qubits. So $[A,B]$ is a sum of $O(n)$ terms of bounded norm, and $\norm{[A,B]}=O(n)$. (For the parameters of our experiment it grows by about $3.3$ per spin.) Theorem~\ref{thm:trotter} then asks for a number of steps proportional to $nt^{2}$.
+
+\sol{ex:cnot} For example, $\mathrm{CNOT}(X\otimes\Id)\mathrm{CNOT}=X\otimes X$, because flipping the control also flips the target. In the GHZ circuit $H_1$ maps $Z\Id\to X\Id$ and leaves $\Id Z$. Then CNOT maps $X\Id\to XX$ and $\Id Z\to ZZ$. These are the two words of~\eqref{eq:ghz}.
+
+\sol{ex:ghzmps} GHZ: at every cut $s=(\frac1{\sqrt2},\frac1{\sqrt2})$, so $\chi=2$ and $S=1$. One choice of matrices is $A^{0}=\begin{pmatrix}1&0\\0&0\end{pmatrix}$ and $A^{1}=\begin{pmatrix}0&0\\0&1\end{pmatrix}$ inside, $\begin{pmatrix}1&0\end{pmatrix}$ and $\begin{pmatrix}0&1\end{pmatrix}$ at the left end, and the corresponding columns times $\frac1{\sqrt2}$ at the right end. Bell pairs between neighbours: a cut through a pair has $\chi=2$, $S=1$, and a cut between pairs has $\chi=1$, $S=0$. Pairs between $j$ and $n+1-j$: the cut after qubit $j\le n/2$ separates $j$ pairs, so $S=j$ and $\chi=2^{j}$. In the middle this is the maximum $2^{n/2}$. The amount of entanglement is the same in both cases; the order of the qubits makes the difference.
+
+\sol{ex:cone} Draw the circuit, then $O$, then the reversed circuit. In the middle, every gate of the last layer that does not touch $O$ is directly connected to its own inverse, and the pair can be replaced by plain lines. This brings gates of the layer before into contact with their inverses, and so on. What remains is the cone and its mirror image.
+
+\sol{ex:majorana} On qubit $j$ we have $\gamma_{2j-1}\gamma_{2j}=Z_jY_j=-iX_j$, since the factors $X_1\cdots X_{j-1}$ square to $\Id$. Hence $i\gamma_{2j-1}\gamma_{2j}=X_j$. Next, $\gamma_{2j}\gamma_{2j+1}=Y_jX_jZ_{j+1}=-iZ_jZ_{j+1}$, which gives the second formula. Finally $i\gamma_{2j-1}\gamma_{2j+1}=iZ_jX_jZ_{j+1}=i(iY_j)Z_{j+1}=-Y_jZ_{j+1}$, and the average of the left side is $G_{2j-1,2j+1}$.
+
+\sol{ex:plateau} $Z$ commutes with all $R_{ZZ}$. $R_X$ turns it into $Z$ and $Y$ on the same site, both of weight 1. The next layer of $R_{ZZ}(-\frac\pi2)$ is Clifford. It leaves $Z$ alone, but attaches a $Z$ on each of the four neighbours to $Y$. So the weights 1 and 5 appear, and nothing in between. Limits of 2, 3 and 4 all remove the same words, those of weight 5, and what survives has weight 1. This is the plateau.
+
+\sol{ex:quadratic} For degree 2 the circuit contains only $H$, $Z$ and $CZ$ and is Clifford. By Theorem~\ref{thm:gk} its probabilities can be computed in polynomial time, which gives $\abs g$. Fixing a variable in a quadratic polynomial leaves a polynomial of degree at most 2, so the procedure at the end of the proof of Theorem~\ref{thm:count} also finds the sign. Then $\#f=(2^{n}-g)/2$.
+
+\sol{ex:estimate} The relative frequency of $0^{n}$ estimates $p=g^{2}/4^{n}$ with standard error $\sqrt{p(1-p)/M}\le1/(2\sqrt M)$. For $\sqrt p=\abs g/2^{n}$ the error is about $1/(2\sqrt M)$. Exact counting must distinguish values of $\abs g$ that differ by 2, that is, values of $\sqrt p$ that differ by $2/2^{n}$. This takes about $4^{n}$ runs. With polynomially many runs we learn only whether $\abs g$ is a sizeable fraction of $2^{n}$.
+
+\sol{ex:rounds} Generic angles are bad for Pauli propagation, and each round multiplies the number of words. The entanglement in the MPS also grows, but in 12 qubits even an exact MPS needs only $\chi=64$. For $\langle X\rangle$ of qubit 7, the error of Pauli propagation is $0.001$ after 4 rounds and $0.016$ after 6, where it is the first to exceed the limit. The error of the MPS is $10^{-6}$ after 6 rounds, $0.0015$ after 8 and $0.006$ after 10.
+
+\sol{ex:simon} The pairs are $\{000,111\}$, $\{001,110\}$, $\{010,101\}$ and $\{011,100\}$. The condition $y\cdot s=0$ means that $y$ contains an even number of ones: $000$, $011$, $101$, $110$. Two different non-zero outcomes suffice. For example, $011$ says $s_2=s_3$ and $101$ says $s_1=s_3$, so $s=111$.
+
+\sol{ex:score} $F\approx0.995^{1000}\approx0.0067$. The statistical error of the average of $M$ terms is $1/\sqrt M$. To see $F$ with three standard errors we need $M\approx(3/0.0067)^{2}\approx2\cdot10^{5}$ samples.
+
+\sol{ex:list} It escapes only one of them, and not because it is hard. It has three qubits (state vector), a single $T$ gate (stabilizer), at most one bit of entanglement at every cut (MPS), and leads to two Pauli words. Only the free-fermion method does not apply, because $H$ is not of the required type.

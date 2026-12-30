@@ -27,8 +27,8 @@ ax.add_patch(FancyBboxPatch((0, .3), 1.0, 2.6, boxstyle="round,pad=0,rounding_si
 for y in (2.5, 1.6, .7): line(ax, [1, 3.4 if y != 1.6 else 1.7], [y, y])
 box(ax, 2.2, 1.6, .9, .8, "$U$", LILAC, VIOLET); line(ax, [2.65, 3.4], [1.6, 1.6]); T(ax, 4.2, 1.6, "$=$", fs=12)
 ax.add_patch(FancyBboxPatch((5, .3), 1.0, 2.6, boxstyle="round,pad=0,rounding_size=.1", fc=PALE, ec=BLUE)); T(ax, 5.5, 1.6, r"$\psi'$", fs=12)
-for y, s in ((2.5, "$b_0$"), (1.6, "$b_1$"), (.7, "$b_2$")): line(ax, [6, 6.9], [y, y]); T(ax, 7.2, y, s)
-T(ax, 10.1, 1.9, r"$\psi'_{b_0b_1b_2}=\sum_{a}U_{b_1a}\,\psi_{b_0ab_2}$", fs=9.5); save_figure(fig, "gate-contraction")
+for y, s in ((2.5, "$b_1$"), (1.6, "$b_2$"), (.7, "$b_3$")): line(ax, [6, 6.9], [y, y]); T(ax, 7.2, y, s)
+T(ax, 10.1, 1.9, r"$\psi'_{b_1b_2b_3}=\sum_{a}U_{b_2a}\,\psi_{b_1ab_3}$", fs=9.5); save_figure(fig, "gate-contraction")
 
 # --- MPS
 fig, ax = canvas(6.2, 1.5, (-.3, 15.6), (-.5, 3.1))
@@ -57,7 +57,7 @@ for sx, sy, fc, ec, name, method in ((-1, 1, MINT, GREEN, "Clifford", "stabilize
     ax.add_patch(Ellipse((sx*3.75, sy*2.1), 8.2, 3.9, angle=sx*sy*25, fc=fc, ec="none", alpha=.85, zorder=2))
     T(ax, sx*4.35, sy*2.45 + .38, name, ec, 9.5); T(ax, sx*4.35, sy*2.45 - .42, method, "0.35", 8)
 ax.add_patch(Ellipse((0, 0), 3.3, 1.9, fc="white", ec="0.45", lw=.8, zorder=4)); T(ax, 0, 0, "product\ncircuits", fs=8.5)
-T(ax, 0, -5.4, "everything outside the four families: no efficient classical method is known", "0.25", 8)
+T(ax, 0, -5.4, "outside: not covered by the methods of these notes, but not always hard", "0.25", 8)
 save_figure(fig, "map")
 
 # --- light cone
@@ -71,4 +71,4 @@ ax.plot(4.4, 4.0, "o", color=RED, ms=6, zorder=5); T(ax, 5.0, 4.2, "$O$", RED); 
 fig, ax = canvas(4.6, 2.9, (-6.6, 7.4), (-.2, 8.6))
 for w, h, fc, ec, s, y in ((12.6, 8.2, "#fbfaf7", "k", "PSPACE", 7.55), (10.6, 6.7, SAND, "#a8741a", r"P$^{\#\mathrm{P}}$", 6.05), (7.6, 5.0, LILAC, VIOLET, "BQP", 4.35), (5.0, 3.3, PALE, BLUE, "BPP", 2.65), (2.8, 1.7, MINT, GREEN, "P", .9)):
     ax.add_patch(Ellipse((0, h/2), w, h, fc=fc, ec=ec, lw=1)); T(ax, 0, y, s, ec, 9.5)
-T(ax, 5.2, 8.2, "believed, not proved:\nall inclusions strict", fs=7.5, c=GREY); save_figure(fig, "classes")
+T(ax, 5.2, 8.2, "believed, not proved: all\nstrict except P and BPP", fs=7.5, c=GREY); save_figure(fig, "classes")

@@ -212,6 +212,15 @@ class MPS:
         return psi.reshape(-1)
 
 
+def sample_mps(m, rng):
+    """One bit string from a matrix product state: measure qubit after qubit, from left to right."""
+    m.move_center(0); left, bits = np.ones(1, complex), []
+    for A in m.A:
+        v = np.tensordot(left, A, 1)                                 # axes: qubit, right bond
+        p = (np.abs(v)**2).sum(1); bit = int(rng.random() * p.sum() > p[0])
+        bits.append(bit); left = v[bit] / np.sqrt(p[bit])
+    return bits
+
 def entropy(s):
     """Entanglement entropy in bits from Schmidt coefficients."""
     p = s[s > 1e-14] ** 2

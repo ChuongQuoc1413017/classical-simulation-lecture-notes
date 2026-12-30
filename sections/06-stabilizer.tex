@@ -7,7 +7,7 @@ The methods so far store the amplitudes of the state, or sum over them. We now t
 
 The state $\ket{\mathrm{GHZ}}$ on two qubits has four amplitudes. It is also the only state (up to a phase, see Lemma~\ref{lem:stab}) that satisfies
 \begin{equation}
-  XX\ket\psi=\ket\psi,\qquad ZZ\ket\psi=\ket\psi .
+  XX\ket\psi=\ket\psi,\qquad ZZ\ket\psi=\ket\psi .\label{eq:ghz}
 \end{equation}
 Two Pauli words replace four numbers. For $n$ qubits, $n$ words replace $2^{n}$ numbers.
 
@@ -73,7 +73,7 @@ Aaronson and Gottesman~\cite{aaronson} store $n$ additional words, called destab
 \begin{steps}{stabilizer simulation}
 \begin{enumerate}
   \item Write down the $n$ generators of $\ket{0^{n}}$: $Z$ on qubit 1, $Z$ on qubit 2, and so on, each with the sign $+$.
-  \item For every gate, replace the letters on its qubits according to the table. Remember two signs: $S$ maps $Y\mapsto-X$, and $H$ maps $Y\mapsto-Y$.
+  \item For every gate, replace the letters on its qubits according to the table. Remember the signs: $S$ maps $Y\mapsto-X$, $H$ maps $Y\mapsto-Y$, and CNOT maps $XZ\mapsto-YY$ and $YY\mapsto-XZ$ (control first).
   \item To measure $Z_a$, look at column $a$. If some generator has $X$ or $Y$ there, the outcome is random. Flip a coin. Multiply all \emph{other} such generators by the first one, then replace the first one by $\pm Z_a$.
   \item If no generator has $X$ or $Y$ in column $a$, the outcome is certain. Multiply generators until only $\pm Z_a$ remains and read off the sign.
 \end{enumerate}
@@ -106,6 +106,8 @@ Generator 1 is replaced by $+Z\Id\Id$. Generator 3 commutes with $Z_1$ and stays
 
 \textbf{Measure qubit 2.} Generators 2 and 3 have $Y$ and $X$ in the second column: random again. Qubit 3 is then random as well.
 
+\textbf{The sign of CNOT} did not occur here, but it is easily forgotten. It follows from the table: $XZ=(X\Id)(\Id Z)$ is mapped to $(XX)(ZZ)=(XZ)\otimes(XZ)=(-iY)\otimes(-iY)=-YY$. Since CNOT is its own inverse, $YY$ is mapped to $-XZ$.
+
 \textbf{Expectation value.} $Z_1Z_2Z_3$ anticommutes with $-YZZ$, so $\langle Z_1Z_2Z_3\rangle=0$. This agrees with the state vector: replacing $\omega$ by $i$ changes $\cos\frac\pi4$ into $\cos\frac\pi2=0$.
 \end{byhand}
 
@@ -137,6 +139,6 @@ exponential in $t$~\cite{bravyiGosset,bravyi}. The resource that Clifford circui
   \label{fig:clifford}
 \end{figure}
 
-\begin{exercise}
+\begin{exercise}\label{ex:cnot}
 Verify the row for CNOT by multiplying $4\times4$ matrices. Then follow the words $Z\Id,\Id Z$ through the circuit that prepares the two-qubit GHZ state.
 \end{exercise}

@@ -12,19 +12,55 @@ Why should we care?
   \item \textbf{To judge claims of quantum advantage.} A quantum computer is useful for a task only if the \emph{best} classical method fails.
 \end{itemize}
 
-This suggests the question that guides these notes: \emph{which resource makes a quantum system hard to simulate?} Entanglement is a natural candidate, but we will see that it is not the whole answer. Each method has its own resource, summarized in Figure~\ref{fig:map}. A circuit is hard only if it is rich in
-\emph{all} of them.
+This suggests the question that guides these notes: \emph{which resource makes a quantum system hard to simulate?} Entanglement is a natural candidate, but we will see that it is not the whole answer. Each method has its own resource, summarized in Figure~\ref{fig:map}. For a given task, a circuit can be hard only if it escapes \emph{all} methods that solve this task.
+
+The converse is false: a circuit may escape all methods of these notes and still be easy. Rotate each qubit of $\ket{0^{n}}$ by an arbitrary angle, and then apply any circuit of CNOT, Toffoli, $T$ and $CCZ$ gates. The state can be highly entangled, far from Clifford and far from free fermions. Yet sampling from it is trivial. Toss $n$ biased coins for the product state and follow the bit string through the CNOT and Toffoli gates, which only permute bit strings; the diagonal gates change phases, which a final measurement does not see. More such examples are given in~\cite{nest}. No complete list of easy circuits is known.
 
 \begin{figure}[!htb]
   \centering
   \includegraphics[width=.68\textwidth]{map}
-  \caption{Four families of circuits with an efficient classical method. The families overlap but are different. The picture is schematic: sizes and intersections carry no meaning.}
+  \caption{Four families of circuits with an efficient classical method. The families overlap but are different, and they are not a complete list. What ``easy'' means depends on the task (Section~\ref{sec:basics}). The picture is schematic: sizes and intersections carry no meaning.}
   \label{fig:map}
 \end{figure}
+
+\subsection{Contributions and scope}\label{sec:scope}
+
+Excellent reviews exist for most topics of this text (Table~\ref{tab:reviews}). What we found missing is a single place where a newcomer can see the main methods side by side, understand why each one works, carry each one out by hand, and run it. The results that we explain are known. The contribution lies in their presentation:
+\begin{itemize}
+  \item \textbf{One example for all methods.} The same circuit of three qubits is solved by hand with every method that applies to it; for the stabilizer method we replace one gate (Section~\ref{sec:example}).
+  \item \textbf{Short proofs} of the main statements, in one language and from linear algebra. The exceptions are results of complexity theory, which are quoted or sketched.
+  \item \textbf{Small programs} for every method. They were tested against each other, against dense matrices, and by planting errors on purpose (Appendix~\ref{app:code}).
+  \item \textbf{Honest limits.} For each method we show where it fails, and in several places how an apparently convincing numerical test can mislead.
+\end{itemize}
+
+\begin{table}[!htb]
+\centering
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{4.0cm}>{\raggedright\arraybackslash}p{5.0cm}>{\raggedright\arraybackslash}p{5.2cm}}
+  \toprule
+  Review & Main subject & What this text does instead\\
+  \midrule
+  Xu \emph{et al.}~\cite{xu} & mainly state vectors and tensor networks, shorter on stabilizers; uses of simulation & adds free fermions and Pauli propagation; proofs and examples by hand\\
+  Young \emph{et al.}~\cite{young} & survey of more than 150 programs, with a classification of the methods behind them & fewer programs, more on why the methods work\\
+  Cicero \emph{et al.}~\cite{cicero} & acceleration of simulators, on the level of algorithms and of hardware & no questions of performance\\
+  McGuffin \emph{et al.}~\cite{mcguffin} & tutorial: how to write a state-vector simulator & the state vector is the first of eight methods\\
+  Berezutskii \emph{et al.}~\cite{berezutskii} & tensor networks in all areas of quantum computing & introduces them as one method among several\\
+  Surace, Tagliacozzo~\cite{surace} & fermionic Gaussian states in depth & only the part needed for a chain of qubits\\
+  Hangleiter, Eisert~\cite{hangleiter} & quantum random sampling: complexity, verification, experiments & a first introduction (Sections~\ref{sec:complexity} and~\ref{sec:advantage})\\
+  LaRose~\cite{larose} & all experiments that claimed a quantum advantage, and the replies & a short selection, seen from the simulation methods (Section~\ref{sec:race})\\
+  \bottomrule
+\end{tabular}
+\caption{Closely related reviews and tutorials. For depth in one topic, the reader should turn to them.}
+\label{tab:reviews}
+\end{table}
+
+Lecture courses with a similar range exist as well, for example that of Fawzi and Slezak in Lyon.\footnote{\emph{Computational aspects of quantum simulation}, 2026, \url{https://perso.ens-lyon.fr/omar.fawzi/teaching/quantum_simulation/}.} What we have not found elsewhere is the combination: all these methods including free fermions, one common example worked by hand, and proofs next to tested programs. Readers who only want to choose a method can go directly to Section~\ref{sec:guide}.
+
+\emph{Scope.} We treat qubits, and mostly circuits. We assume noiseless gates except in Sections~\ref{sec:noise}, \ref{sec:pauli} and~\ref{sec:advantage}. We do not cover bosonic systems, quantum Monte Carlo, neural quantum states and several extensions of the methods presented; Section~\ref{sec:further} gives entry points to all of these. The literature was followed until December 2026.
 
 \paragraph{How each method is presented} We explain the idea and prove why it works. A violet box then lists the steps of the method, and a green box carries them out by hand on a tiny example, illustrated by a figure. Program code and an experiment follow. Most proofs begin with their main idea; on a first reading, the idea is enough. Readers who prefer to start with an example can read the green boxes first.
 
 \paragraph{Plan} Section~\ref{sec:basics} fixes the language. Sections~\ref{sec:statevector}--\ref{sec:evolution} treat general methods, whose cost is exponential in the number of qubits. Sections~\ref{sec:stabilizer}--\ref{sec:pauli} treat methods that exploit structure. Section~\ref{sec:complexity} looks at the subject from
-complexity theory. Section~\ref{sec:choosing} compares all methods on one circuit and gives advice on choosing among them. Section~\ref{sec:advantage} turns the question around: where do quantum computers have a real advantage, and how do experiments compare with the best classical simulations? For another overview see~\cite{xu}. The idea that quantum systems might need quantum computers goes back to Feynman~\cite{feynman}.
+complexity theory. Section~\ref{sec:choosing} compares six methods on one circuit and gives advice on choosing among them. Section~\ref{sec:advantage} turns the question around: where do quantum computers have a real advantage, and how do experiments compare with the best classical simulations? The idea that quantum systems might need quantum computers goes back to Feynman~\cite{feynman}.
 
 \paragraph{The code} All simulators are in the file \texttt{simulators.py}, written for reading and not for speed. Twelve notebooks use it. The listings in the text are extracted from this code, and Appendix~\ref{app:code} describes how to run it.

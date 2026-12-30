@@ -15,9 +15,9 @@ We have seen how much classical computers can do. What remains for quantum compu
   Kind & Example & What is known\\
   \midrule
   Number of questions & Simon's problem~\cite{simon}: exponential. Search~\cite{grover}: from $N$ to $\sqrt N$ & \textbf{Proved}, but only when the data can be accessed solely by asking questions. For search the gain cannot be larger than quadratic~\cite{bbbv}\\
-  Circuit depth & A problem solved by quantum circuits of constant depth~\cite{bgk} & \textbf{Proved without assumptions}: classical circuits need growing depth. The gain is small, and a classical computer solves the problem in polynomial time\\
+  Circuit depth & A problem solved by quantum circuits of constant depth~\cite{bgk} & \textbf{Proved without assumptions}: classical circuits whose gates have a bounded number of inputs need growing depth. The gain is small, and a classical computer solves the problem in polynomial time\\
   Computing time & Factoring~\cite{shor}, simulation of quantum systems, some optimization problems~\cite{dqi} & Exponential or superpolynomial over the \textbf{best known} classical algorithm. No proof that a better one does not exist\\
-  Sampling & Random circuits~\cite{boixo} & Hard under the assumptions of Section~\ref{sec:complexity}; carried out in experiments\\
+  Sampling & Random circuits~\cite{boixo} & Ideal sampling is hard under the assumptions of Section~\ref{sec:complexity}. Real experiments are noisy and finite; their hardness rests on the \textbf{best known} classical algorithms (Section~\ref{sec:sampling})\\
   Learning from experiments & Properties of an unknown quantum state, with a quantum memory & \textbf{Proved} savings in the number of measurements, and demonstrated on hardware~\cite{huangLearn}\\
   \bottomrule
 \end{tabular}
@@ -98,14 +98,14 @@ Let $f(000)=f(110)=a$, $f(001)=f(111)=b$, $f(010)=f(100)=c$, $f(011)=f(101)=d$. 
 
 \textbf{Measure.} Suppose the first run gives $001$ and the second $111$. The equations are $s_3=0$ and $s_1+s_2+s_3=0$. Together with $s\neq000$ they have the single solution $s=110$. \emph{Check:} $f(000)=f(110)$.
 
-Had the first run given $000$, we would have learned nothing and repeated it. On average the quantum algorithm needs $\frac43+2=3\frac13$ evaluations here. A classical algorithm needs between 2 and 5. For three bits there is no advantage worth mentioning; the point is how the numbers \emph{grow}.
+Had the first run given $000$, we would have learned nothing and repeated it. On average the quantum algorithm needs $\frac43+2=3\frac13$ evaluations here. A classical algorithm needs between 2 and 4: the inputs 000, 001, 010 and 100 have six different sums, so if their four values all differ, the only remaining candidate is $s=111$. (The simple program in our experiment waits for two equal values and may need 5.) For three bits there is no advantage worth mentioning; the point is how the numbers \emph{grow}.
 \end{byhand}
 
 \begin{remark}[An instructive objection]
 If $f$ is a \emph{linear} function, the whole circuit is Clifford, and a stabilizer simulator returns the same strings $y$. Does this contradict the theorem? No. To simulate the circuit one must know the circuit, that is, look \emph{inside} the program for $f$. The theorem counts questions asked from outside. An advantage in the number of questions becomes an advantage in time only if looking inside does not help. For factoring nobody has found a way.
 \end{remark}
 
-\subsection{An advantage by sampling: random circuits}
+\subsection{An advantage by sampling: random circuits}\label{sec:sampling}
 
 The shortest way to a task that is hard to simulate is to avoid all structure. Apply random gates until the state is strongly entangled, measure all qubits, and repeat. The output is a list of random-looking strings. How can we know that the device works? One compares with the probabilities $p(x)$ of a perfect device, which a classical computer calculates for circuits that are still small enough.
 
@@ -117,7 +117,7 @@ The score of samples $x_1,\dots,x_M$ on $n$ qubits is
 \end{definition}
 
 \begin{proposition}
-For uniformly random strings the expected score is 0. For samples from a perfect device whose state is random (Haar distributed), the expected score is $\frac{d-1}{d+1}\approx1$ with $d=2^{n}$.
+For uniformly random strings the expected score is 0. For samples from a perfect device whose state is random (Haar distributed, that is, all directions of the state space are equally likely), the expected score is $\frac{d-1}{d+1}\approx1$ with $d=2^{n}$.
 \end{proposition}
 
 \begin{proof}
@@ -130,6 +130,14 @@ Together the two equations give $\alpha=\frac2{d(d+1)}$, and the expected score 
 
 A perfect device hits the likely strings more often, and the score measures this preference. If every error destroys the correlation with $p$ completely, a circuit with $m$ gates and error rate $e$ per gate has $F\approx(1-e)^{m}$. The score thus estimates the fidelity~\cite{boixo}.
 
+What does the complexity theory of Section~\ref{sec:hardsampling} say about such an experiment? Less than is often claimed. Three situations must be distinguished.
+\begin{itemize}
+  \item \textbf{Ideal sampling}, exactly or with a small total error. Here the hardness arguments apply, partly as theorems and partly as conjectures.
+  \item \textbf{Noisy sampling for large $n$.} With a constant rate of depolarizing noise the output approaches uniform noise as the circuit grows. (Other noise, such as amplitude damping, behaves differently~\cite{nonunital}.) The arguments for ideal sampling no longer apply. On the contrary, there is a classical algorithm that needs only polynomial time, provided that the output spreads over many strings~\cite{aharonov}. Without error correction, random circuit sampling is therefore not expected to give an advantage that grows forever.
+  \item \textbf{One experiment of finite size.} Its fidelity is far below 1, so it is not ideal sampling, and an asymptotic theorem does not decide about 60 qubits either. Its hardness is an estimate: the cost of the best known classical method that reaches the same score.
+\end{itemize}
+Claims about experiments belong to the third kind. This is why they can expire. The theory and the experiments are reviewed in~\cite{hangleiter}.
+
 \begin{steps}{testing a claim of advantage by sampling}
 \begin{enumerate}
   \item Choose circuits of the same type with different sizes.
@@ -140,14 +148,16 @@ A perfect device hits the likely strings more often, and the score measures this
 \end{enumerate}
 \end{steps}
 
-\paragraph{Experiment} Figure~\ref{fig:expadvantage} (left) counts evaluations for Simon's problem, averaged over 60 random functions. At $n=14$ the classical algorithm needs about 180 and the quantum algorithm 15. The middle and right panels simulate a sampling experiment with 10 qubits and 63 random gates. Because a single random circuit can be a lucky or unlucky choice, all numbers are averages over 24 circuits, with their standard error. The score of the noisy device follows $(1-e)^{63}$ but lies above it, because some errors do little harm. With $e=2\%$ it is $0.34\pm0.01$.
+\paragraph{Experiment} Figure~\ref{fig:expadvantage} (left) counts evaluations for Simon's problem, averaged over 200 random functions. At $n=14$ the classical algorithm needs about 160 and the quantum algorithm 15, in agreement with the exact expectation values (lines). We simulate the whole quantum circuit only up to $n=5$. For larger $n$ we draw $y$ directly from the distribution of Theorem~\ref{thm:simonq}. These points therefore test the counting argument, not the circuit. The middle and right panels simulate a sampling experiment with 10 qubits and 63 random gates. Because a single random circuit can be a lucky or unlucky choice, all numbers are averages over 24 circuits, with their standard error. The score of the noisy device follows $(1-e)^{63}$ but lies above it, because some errors do little harm. With $e=2\%$ it is $0.336\pm0.002$.
 
-Now the classical competitor enters, a matrix product state with bond dimension $\chi$, where the exact state needs 32. With $\chi=4$ the score is $0.38\pm0.03$, about the same as that of the device: it wins for 14 of the 24 circuits. With $\chi=8$ the score is $0.64\pm0.02$, and it wins for all 24. \emph{Noise lowers the bar for the classical computer}, which only has to be as good as the device, not perfect. And one more warning: at $\chi=4$ the true fidelity is only $0.16$, less than half of the score. A high score alone does not prove a high fidelity, because classical methods can exploit the score~\cite{gao}.
+Two details make this experiment simpler than a real one. We divide $F$ by the value that a perfect device reaches on the same circuit ($1.13$ on average), so that perfection means 1. And we calculate $F$ from the exact output distributions, for the noisy device from its density matrix, as if we had infinitely many samples. With $M$ samples there is an additional statistical error of about $1/\sqrt M$.
+
+Now the classical competitor enters, a matrix product state with bond dimension $\chi$, where the exact state needs 32. With $\chi=4$ the score is $0.38\pm0.03$, about the same as that of the device: it wins for 14 of the 24 circuits. With $\chi=8$ the score is $0.64\pm0.02$, and it wins for all 24. This depends strongly on the error rate. Against a device with $e=1\%$, $\chi=8$ wins for only 17 circuits, and with $e=0.5\%$ for only 3; there $\chi=16$ is needed to win for all 24. \emph{Noise lowers the bar for the classical computer}, which only has to be as good as the device, not perfect. And one more warning: at $\chi=4$ the true fidelity is only $0.16$, less than half of the score. The example is tiny, since the exact state has only 1024 amplitudes, and it says nothing about how the cost grows with the number of qubits. A high score alone does not prove a high fidelity, because classical methods can exploit the score~\cite{gao}.
 
 \begin{figure}[!htb]
   \centering
   \includegraphics[width=\textwidth]{exp-advantage}
-  \caption{Left: evaluations of $f$ needed to solve Simon's problem. Middle: normalized score of a noisy device with 10 qubits. Right: score and fidelity of a classical imitation by matrix product states. Averages over 24 random circuits; error bars are two standard errors.}
+  \caption{Left: evaluations of $f$ needed to solve Simon's problem, averaged over 200 functions; lines are exact expectation values. Middle: score of a noisy device with 10 qubits, divided by the score of a perfect one. Right: the same score, and the fidelity, of a classical imitation by matrix product states. For $n>5$ the quantum points are drawn from the distribution of Theorem~\ref{thm:simonq}, and all scores are calculated without statistical noise of the samples. Averages over 24 random circuits; error bars are two standard errors.}
   \label{fig:expadvantage}
 \end{figure}
 
@@ -156,45 +166,62 @@ Now the classical competitor enters, a matrix product state with bond dimension 
 \paragraph{The speedup must be large} Consider search among $N$ possibilities. A classical computer performs $R$ tests per second and needs $\frac N{2R}$ seconds on average. A quantum computer needs about $\frac\pi4\sqrt N$ steps, each lasting $\tau$. Both times are equal when $\sqrt N=\frac\pi2\tau R$. Take $R=10^{15}$ (a large cluster) and $\tau=1$\,ms (an optimistic guess for a complicated test on an error-corrected machine; both numbers are only illustrative). Then the quantum computer starts to win for tasks that take
 $1.2\times10^{9}$ seconds, almost 40 years. A more careful analysis reaches the same conclusion: quadratic speedups are probably not enough for early machines~\cite{babbush}. Exponential speedups do not have this problem.
 
-\paragraph{The circuit must escape every classical method} Our methods turn into a list of requirements. A circuit with a true advantage needs
+\paragraph{The circuit must escape every classical method} Our methods turn into a list of necessary conditions. A circuit with a true advantage needs
 \begin{itemize}
-  \item too many qubits \emph{inside the causal cone} for a state vector: more than about 50;
+  \item too many qubits for a state vector, more than about 50; for a local expectation value they must lie \emph{inside the causal cone};
   \item many $T$ gates, or the stabilizer methods win;
-  \item much entanglement at every cut and a large treewidth, or tensor networks win;
+  \item much entanglement, in whatever order the qubits are arranged, and a large treewidth, or tensor networks win;
   \item interactions, or free fermions win;
-  \item low noise, or Pauli propagation wins. For long circuits this means error correction.
+  \item low noise. With depolarizing noise of constant strength, large circuits become easy in the cases of Section~\ref{sec:truncation}. For long circuits, low noise means error correction.
 \end{itemize}
+The list is not sufficient. A circuit may meet all conditions and still be easy for a reason that is not on it, like the example in Section~\ref{sec:intro}.
+
 For example, a recent estimate for factoring a 2048-bit number assumes less than a million noisy qubits and less than a week of computing time~\cite{gidneyRSA}. Today's machines have far fewer qubits, but earlier estimates were 20 times higher. Not only hardware improves.
 
-\paragraph{Where to expect it} The most natural candidate is the problem Feynman began with: quantum systems themselves. The dynamics of strongly interacting particles in two or three dimensions over long times is BQP-complete in general, and it violates every condition under which our classical methods are efficient.
+\paragraph{Where to expect it} The most natural candidate is the problem Feynman began with: quantum systems themselves. The dynamics of strongly interacting particles in two or three dimensions over long times is BQP-complete in general, and in general it satisfies none of the conditions under which the methods of these notes are efficient.
 
 \subsection{The race}\label{sec:race}
 
-Since 2019, several experiments have claimed to go beyond classical simulation. The answers show how these methods are used, and how quickly such claims can age.
+Since 2019, several experiments have claimed to go beyond classical simulation. Table~\ref{tab:race} lists those that were most discussed, with the classical replies. It shows how the methods of this text are used, and that the outcome differs from case to case. A detailed account of the experiments up to early 2024 is given in~\cite{larose}.
 
-\begin{itemize}
-  \item \textbf{Random circuits.} In 2019 Google sampled random circuits on 53 qubits and estimated that a supercomputer would need 10\,000 years~\cite{google}. In 2022 the sampling task was solved with tensor network contraction, at a fidelity comparable to that of the experiment, in about 15 hours on 512 GPUs~\cite{pan}. The experiments improved as well. Later work with larger circuits also analysed when noise makes such circuits easy to imitate~\cite{morvan}.
-  \item \textbf{Kicked Ising model.} In 2023 IBM measured expectation values on 127 qubits and presented them as evidence for useful quantum computing before error correction~\cite{kim}. Within weeks they were reproduced classically, more accurately than in the experiment, by tensor networks with belief propagation~\cite{tindall} and by Pauli methods~\cite{begusicSparse,begusic}. Section~\ref{sec:pauli} contains a small version.
-  \item \textbf{Quantum annealing.} In 2025 D-Wave reported the dynamics of spin glasses beyond the reach of leading classical methods~\cite{dwave}. Tensor networks adapted to the lattices later reached state-of-the-art accuracy with modest resources~\cite{tindallDwave}.
-  \item \textbf{Certified sampling.} In July 2026 a team including IBM sampled from Clifford circuits with inserted $T$ gates, encoded in an error-detecting code, so that the quality of the samples can be certified without simulating the circuit~\cite{martiel}. In November 2026 another group reported classical samples of higher quality from eight graphics processors, and explained why: the $T$ gates had to be placed where they add little classical cost~\cite{qiu}. Both are preprints.
-  \item \textbf{Quantum echoes.} In 2025 Google measured second-order out-of-time-order correlators on up to 65 qubits, a quantity designed to depend on interference between many Pauli words~\cite{echoes}. Simulation with belief propagation was argued to be infeasible~\cite{tnbp}. In December 2026 two preprints reported classical simulations of these experiments by other methods, which treat only part of the qubits fully coherently~\cite{ccs,rqr}. At the time of writing they are a few weeks old and have not been peer reviewed. The question should be
-        considered open.
-\end{itemize}
+\begin{table}[!htb]
+\centering
+\footnotesize
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.9cm}>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}p{5.2cm}>{\raggedright\arraybackslash}p{1.5cm}}
+  \toprule
+  Experiment & Claim & Classical reply & Status\\
+  \midrule
+  Random circuits, 53 qubits, Google 2019~\cite{google} & 10\,000 years on a supercomputer & Days, by an estimate of the same year$^{*}$~\cite{pednault}. Sampled in 15 hours on 512 GPUs~\cite{pan}; later faster than the experiment, on 1432 GPUs~\cite{leap} & fallen\\
+  Larger random circuits: 67 qubits~\cite{morvan}, 56~\cite{decross} and 98~\cite{helios} fully connected qubits, 83 qubits~\cite{zuchongzhi}, 78 qubits$^{*}$~\cite{nighthawk} & beyond existing supercomputers & We found no simulation of these experiments & standing\\
+  Photons: 2020~\cite{zhong}; 1024 squeezed states~\cite{jiuzhang} & beyond the best known classical methods & Tensor networks that exploit the loss of photons simulated the largest experiments before 2024~\cite{oh}. A fast approximate sampler came closer to the ideal than all experiments in the tests used$^{*}$~\cite{goodman} & disputed\\
+  Kicked Ising model, 127 qubits, IBM 2023~\cite{kim} & useful results before error correction & Reproduced within weeks~\cite{begusicSparse}, and more accurately than in the experiment by tensor networks~\cite{tindall} and Pauli methods~\cite{begusic} & fallen\\
+  Quantum annealing of spin glasses, D-Wave 2025~\cite{dwave} & beyond leading classical methods & Tensor networks on three of the lattices~\cite{tindallDwave}; variational Monte Carlo~\cite{mauron,wiersema}$^{*}$, also on the most connected one; simulations of small regions~\cite{coresDwave}$^{*}$. The experimenters replied to the first of these that the hardest cases were missing$^{*}$~\cite{kingComment}; later work treats some of them & disputed\\
+  Sampling with certified fidelity, IBM 2026$^{*}$~\cite{martiel} & hard to simulate, and verifiable & First circuit, 70 qubits: calculated exactly$^{*}$~\cite{manabe}. Second, 64 qubits: samples with a fidelity of at least $0.908$, against $0.349$ in the experiment$^{*}$~\cite{qiu}. A revised circuit, posted since, is beyond these methods~\cite{qiu} & fallen; revised one standing\\
+  Quantum echoes, up to 65 qubits, Google 2025~\cite{echoes} & beyond classical simulation; confirmed for belief propagation$^{*}$~\cite{tnbp} & Two simulations of December 2026 keep only part of the qubits fully coherent. Both report errors comparable to those of the experiment or smaller$^{*}$~\cite{ccs,rqr}; the second also covers two similar experiments on other machines & open\\
+  \bottomrule
+\end{tabular}
+\caption{Claims of quantum advantage and classical replies, as of 30 December 2026. We include sampling experiments and the most discussed experiments on dynamics. A star marks work that we know only as a preprint. The status is our reading of these sources. \emph{Fallen}: a classical calculation reached the quality of the experiment; preprints count, but carry their star. \emph{Standing}: we know of no such calculation. \emph{Disputed}: only a part was reproduced, or the two sides disagree about what was shown. \emph{Open}: the replies are too recent to be judged.}
+\label{tab:race}
+\end{table}
 
-For a discussion from the point of view of tensor networks see~\cite{orusAdv}. The moral is not that quantum computers are useless. Each round has produced better experiments \emph{and} better algorithms, and classical methods developed in this competition are now used in physics and chemistry~\cite{shrikhande}. Two conclusions seem safe. A claim of advantage is a statement about the best known classical algorithm, and it can expire. And convincing claims should state which resource of Table~\ref{tab:guide} defeats each classical method.
+Three things stand out. First, noise is often what makes the classical reply possible: the loss of photons in one case, and the low fidelity of the 2019 experiment in another. Second, structure that makes an experiment verifiable can also help the simulation. In the certified experiment, the $T$ gates had to be placed where they add little classical cost~\cite{qiu}. Third, the replies are not the end of the story. The experiments improved as well, and the larger random circuits stand unrefuted. The kicked Ising model appears in a small version in Section~\ref{sec:pauli}. New claims and replies now appear almost every month; a recent example is~\cite{thermal}. The table will therefore age, and it should be read with its date.
+
+For a discussion from the point of view of tensor networks see~\cite{orusAdv}. The moral is not that quantum computers are useless, and neither that every claim will fall. Each round has produced better experiments \emph{and} better algorithms, and classical methods developed in this competition are now used in physics and chemistry~\cite{shrikhande}. Two conclusions seem safe. A claim about the best known classical algorithm can expire. And convincing claims should state which resource of Table~\ref{tab:guide} defeats each classical method, even though passing this test is no proof of hardness.
+
+We compare only running times. Whoever has to choose a machine will also ask for money, energy and access. A simulation on 512 graphics processors is a classical success, but not one that everybody can repeat.
 
 \begin{remark}[Before you believe a claim of quantum advantage]
 Which task is compared: samples, probabilities or expectation values? At what accuracy, and is the noise of the experiment granted to the classical side as well? Were several classical methods tried, including those that exploit the causal cone? How does the gap change with size?
 \end{remark}
 
-\begin{exercise}
+\begin{exercise}\label{ex:simon}
 Carry out Simon's algorithm by hand for $s=111$: list the pairs, find the four possible outcomes $y$, and choose two of them that determine $s$.
 \end{exercise}
 
-\begin{exercise}
+\begin{exercise}\label{ex:score}
 A device has 1000 two-qubit gates with error rate $0.5\%$ each. What score do you expect? How many samples are needed to distinguish it from 0, if a single term $2^{n}p(x_i)-1$ has standard deviation about 1?
 \end{exercise}
 
-\begin{exercise}
+\begin{exercise}\label{ex:list}
 Check the list of requirements for the common example of Section~\ref{sec:example}. Which of the methods can it escape?
 \end{exercise}

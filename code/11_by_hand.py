@@ -111,4 +111,7 @@ secret = 0b110; label = {}; f_of = [label.setdefault(min(x, x ^ secret), len(lab
 joint = np.zeros((8, 4)); [joint.__setitem__((x, f_of[x]), 8**-.5) for x in range(8)]; out = (np.abs(kron(H, H, H) @ joint)**2).sum(1); check("outcome probabilities of y", out, [.25 if bin(y & secret).count("1") % 2 == 0 else 0 for y in range(8)]); print("possible y:", [format(y, "03b") for y in range(8) if out[y] > 1e-9])
 
 # %%
+w8 = np.exp(1j*np.pi/4); mats = [(np.array([[1, 0]]), w8*np.array([[0, 1]])), (np.diag([1, 0]), np.diag([0, 1])), (np.array([[1], [0]])/2**.5, np.array([[0], [1]])/2**.5)]
+B = [(a + b) / 2**.5 for a, b in mats]; check("MPS: amplitude of 000 in the common example", (B[0] @ B[1] @ B[2])[0, 0], (1 + w8) / 4)
+check("stabilizer: CNOT maps XZ to -YY", CNOT @ np.kron(X, Z) @ CNOT, -np.kron(Y, Y)); check("stabilizer: CNOT maps YY to -XZ", CNOT @ np.kron(Y, Y) @ CNOT, -np.kron(X, Z))
 print("\nall checks passed:", all(checks.values()), len(checks)); save_results("by_hand", checks=checks, exact=exact, trotter={str(k): v for k, v in trot.items()}, entropy=entropy(np.array([.8, .6])))

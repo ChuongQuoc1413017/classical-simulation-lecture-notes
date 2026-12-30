@@ -189,3 +189,40 @@ def test_moving_the_center_of_arbitrary_tensors():
     rng = np.random.default_rng(12); n, d = 5, [1, 3, 4, 3, 2, 1]; m = MPS([[1, 0]] * n)
     m.A = [rng.normal(size=(d[i], 2, d[i+1])) + 1j * rng.normal(size=(d[i], 2, d[i+1])) for i in range(n)]; m.center = n - 1; v = m.vector()
     for target in (0, n - 1, 1): m.move_center(target); assert np.allclose(m.vector(), v)
+
+def test_printed_lanczos_code_stops_when_nothing_new_appears():
+    """Three independent spins: four Krylov vectors are exact, and asking for more must not divide by zero."""
+    source = (Path(__file__).parent.parent / "listings" / "trotter.py").read_text(); source = source[source.index("def lanczos"):]
+    H3 = sum(np.kron(np.kron(np.eye(2**j), X), np.eye(2**(2-j))) for j in range(3)); e, v = np.linalg.eigh(H3)
+    space = dict(np=np, t=0.7, apply_h=lambda psi: H3 @ psi); exec(source, space)
+    plus = np.full(8, 8**-.5, complex); product = zero_state(3)
+    for psi, least in ((product, 4), (plus, 1), (3 * product, 4)):
+        exact = v @ (np.exp(-0.7j * e) * (v.conj().T @ psi))
+        for m in range(least, 9): assert np.allclose(space["lanczos"](psi, m), exact)
+
+def test_cnot_signs_of_the_recipe():
+    """CNOT maps XZ to -YY and YY to -XZ, in matrices and in the tableau."""
+    XZ, YY = np.kron(X, Z), np.kron(Y, Y); assert np.allclose(CNOT @ XZ @ CNOT, -YY) and np.allclose(CNOT @ YY @ CNOT, -XZ)
+    for word, image in (((1, 0, 0, 1), (1, 1, 1, 1)), ((1, 1, 1, 1), (1, 0, 0, 1))):                   # (x1, x2, z1, z2)
+        tab = Stabilizer(2); tab.x[2], tab.z[2], tab.r[2] = np.array(word[:2], bool), np.array(word[2:], bool), False; tab.cnot(0, 1)
+        assert tuple(tab.x[2].astype(int)) + tuple(tab.z[2].astype(int)) == image and tab.r[2]
+
+def test_reversible_circuit_after_rotations_is_easy_to_sample():
+    """The example of the introduction: CNOT, Toffoli, T and CCZ after rotations only permute the bit strings of a product state."""
+    rng = np.random.default_rng(5); n = 5; toffoli = np.eye(8)[[0, 1, 2, 3, 4, 5, 7, 6]].astype(complex); ccz = np.diag([1.]*7 + [-1]).astype(complex); t = np.diag([1, np.exp(1j*np.pi/4)])
+    psi = zero_state(n)
+    for q in range(n): psi = apply_gate(psi, random_unitary(2, rng), [q])
+    p = np.abs(psi)**2; image = np.arange(2**n)
+    for _ in range(40):
+        a, b, c = map(int, rng.permutation(n)[:3]); kind = rng.integers(4); U, where = [(CNOT, [a, b]), (toffoli, [a, b, c]), (t, [a]), (ccz, [a, b, c])][kind]; psi = apply_gate(psi, U, where)
+        bit = lambda q: (image >> (n - 1 - q)) & 1
+        if kind == 0: image = image ^ (bit(a) << (n - 1 - b))
+        if kind == 1: image = image ^ ((bit(a) & bit(b)) << (n - 1 - c))
+    q = np.zeros(2**n); q[image] = p; assert np.allclose(np.abs(psi)**2, q)
+
+def test_mps_samples_follow_the_exact_distribution():
+    rng = np.random.default_rng(11); n = 5; m = MPS([[1, 0]] * n, chi=8); psi = zero_state(n)
+    for d in range(4):
+        for i in range(d % 2, n - 1, 2): U = random_unitary(4, rng); m.gate2(U, i); psi = apply_gate(psi, U, [i, i+1])
+    shots = 20000; counts = np.bincount([int("".join(map(str, sample_mps(m, rng))), 2) for _ in range(shots)], minlength=2**n); expected = shots * np.abs(psi)**2
+    assert ((counts - expected)**2 / expected).sum() < 70                                    # chi-squared with 31 degrees of freedom

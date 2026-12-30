@@ -8,7 +8,7 @@ def trotter(psi, steps, order):
         return psi
     for _ in range(steps):
         if order == 1:
-            psi = flip(kick(psi, dt), dt)
+            psi = kick(flip(psi, dt), dt)                             # X terms first, as in the text
         else:
             psi = kick(flip(kick(psi, dt / 2), dt), dt / 2)
     return psi
@@ -22,7 +22,8 @@ def lanczos(psi, m):
         for q in Q:                                                   # stay orthogonal
             w = w - np.vdot(q, w) * q
         b.append(np.linalg.norm(w))
-        if j < m - 1:
-            Q.append(w / b[j])
+        if j == m - 1 or b[j] < 1e-10:                                # done, or nothing new: exact
+            break
+        Q.append(w / b[j])
     e, v = np.linalg.eigh(np.diag(a) + np.diag(b[:-1], 1) + np.diag(b[:-1], -1))
     return np.linalg.norm(psi) * (np.array(Q).T @ (v @ (np.exp(-1j * e * t) * v[0])))

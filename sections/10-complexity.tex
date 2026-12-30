@@ -21,7 +21,7 @@ Every method so far has a weakness. Is this a lack of ideas, or are there princi
 \end{tabular}
 \end{center}
 
-``Efficient classical simulation of all quantum computers'' means $\mathrm{BQP}=\mathrm{BPP}$.
+These classes contain problems with the answer yes or no, except \#P, whose answers are numbers. A problem is \emph{hard} for a class if an efficient solution of it would solve every problem in the class, and \emph{complete} if it also belongs to the class. If classical computers could solve all yes-or-no problems that quantum computers can, we would have $\mathrm{BQP}=\mathrm{BPP}$. For sampling there are analogous classes; we return to it in Section~\ref{sec:hardsampling}.
 
 \begin{theorem}[Bernstein, Vazirani~\cite{bernstein}]\label{thm:pspace}
 $\mathrm{BPP}\subseteq\mathrm{BQP}\subseteq\mathrm{PSPACE}$.
@@ -33,12 +33,12 @@ For the first inclusion, a classical computation can be made reversible with som
 For the second, let the quantum computer answer ``yes'' if the final string $b$ lies in a set $Y$. The probability of ``yes'' is $\sum_{b\in Y}\abs{\bra bU\ket{0^{n}}}^{2}$. By Proposition~\ref{prop:feynman} each amplitude needs only polynomial memory, so we compute one after the other and keep only the running sum. Rounding does no harm. The sums contain at most $2^{O(n+m)}$ terms, and if all numbers are kept with $O(n+m)$ digits and a sufficiently large constant, the total error is far below $\frac16$. This is enough to distinguish probability $\ge\frac23$ from $\le\frac13$.
 \end{proof}
 
-A quantum computer therefore solves no problem that a classical computer could not solve \emph{in principle}. The difference can only be time. A finer analysis of the path sum gives $\mathrm{BQP}\subseteq\mathrm P^{\#\mathrm P}$, polynomial time with access to a counting oracle (Figure~\ref{fig:classes}).
+A quantum computer therefore solves no problem that a classical computer could not solve \emph{in principle}. The difference can only be time. A finer analysis of the path sum gives $\mathrm{BQP}\subseteq\mathrm P^{\#\mathrm P}$, polynomial time with access to a counting \emph{oracle}, an imagined subroutine that solves any problem in \#P in a single step (Figure~\ref{fig:classes}).
 
 \begin{figure}[!htb]
   \centering
   \includegraphics[width=.40\textwidth]{classes}
-  \caption{Known inclusions. None of them has been proved to be strict.}
+  \caption{Known inclusions. None of them has been proved to be strict. All are believed to be strict except the innermost: many expect $\mathrm P=\mathrm{BPP}$.}
   \label{fig:classes}
 \end{figure}
 
@@ -74,9 +74,9 @@ Altogether we used about $2n$ probabilities and simple arithmetic. An efficient 
 
 The code contracts the network and finds the correct numbers. For example, for a random polynomial with 24 terms in 12 variables both brute force and the amplitude give 2032. For quadratic $f$ the circuit is Clifford. Theorem~\ref{thm:gk} then gives the probabilities, the argument at the end of the proof gives the sign, and counting is easy. A single type of gate, $CCZ$, separates easy from hard.
 
-It is important to read Theorem~\ref{thm:count} correctly. It does \emph{not} show that quantum computers are powerful, because a quantum computer cannot solve this task either. To see the amplitude it would have to repeat the experiment about $4^{n}$ times. Comparing a quantum device that samples with a classical program that computes exact probabilities is unfair to the classical side. The fair comparison is weak simulation.
+It is important to read Theorem~\ref{thm:count} correctly. It does \emph{not} show that quantum computers are powerful, because no efficient quantum algorithm for this task is known either. Suppose a quantum computer estimates the probability $p=g^{2}/4^{n}$ by repeating the circuit $M$ times. Neighbouring values of $\abs g$ differ by 2, so $\sqrt p=\abs g/2^{n}$ must be known to about $2^{-n}$. The statistical error of $\sqrt p$ is about $1/(2\sqrt M)$. This requires about $4^{n}$ repetitions. Comparing a quantum device that samples with a classical program that computes exact probabilities is unfair to the classical side. The fair comparison is weak simulation.
 
-\subsection{Why sampling should be hard, too}
+\subsection{Why sampling should be hard, too}\label{sec:hardsampling}
 
 \begin{theorem}[Bremner, Jozsa, Shepherd~\cite{bjs}; Aaronson, Arkhipov~\cite{aaronsonArkhipov}]\label{thm:ph}
 Suppose a classical computer could sample efficiently from the output distribution $p_U$ of every quantum circuit $U$ with multiplicative precision, that is, from a distribution $q$ with $\frac1cp_U(b)\le q(b)\le c\,p_U(b)$ for some $c<\sqrt2$. Then the polynomial hierarchy collapses to its third level.
@@ -87,12 +87,12 @@ The \emph{polynomial hierarchy} is an infinite tower of classes above P and NP. 
 \begin{proof}[Sketch of the proof]
 We only outline the argument; the details are in the references. The idea is to give both kinds of computers the same unphysical power and to see that they would become equally strong, which is not believed. This power is \emph{postselection}: we may discard all runs in which certain bits do not have a wanted value, however rare it is.
 
-Quantum computers with postselection solve exactly the problems in the class PP, which is essentially as strong as counting~\cite{postbqp}. By a theorem of Toda, the whole hierarchy lies in $\mathrm P^{\mathrm{PP}}$. Classical randomized computers with postselection, in contrast, stay within the third level of the hierarchy.
+Quantum computers with postselection solve exactly the problems in the class PP. This class asks whether more than half of all possible random choices lead to ``yes'', and it is essentially as strong as counting~\cite{postbqp}. By a theorem of Toda, the whole hierarchy lies in $\mathrm P^{\mathrm{PP}}$. Classical randomized computers with postselection, in contrast, stay within the third level of the hierarchy.
 
 Now suppose that the classical sampler of the theorem exists. Its multiplicative precision $c$ would change the conditional probabilities used in postselection by at most a factor $c^{2}<2$. This is small enough to keep ``yes'' and ``no'' apart. So quantum and classical computers with postselection would be equally strong, and the hierarchy would lie in its third level.
 \end{proof}
 
-Surprisingly, full quantum power is not required. The theorem holds for very restricted circuits, such as commuting (IQP) circuits~\cite{bjs} or circuits of small constant depth~\cite{terhalDepth}. But real devices do not reach multiplicative precision. For a constant \emph{additive} error in the total distribution, the argument needs further assumptions about the \emph{typical} circuit~\cite{aaronsonArkhipov,bremner}. And hard worst cases do not exclude easy typical ones: there are
+Surprisingly, full quantum power is not required. Aaronson and Arkhipov proved their version for photons in a network of beam splitters, a device that is not a universal quantum computer (\emph{boson sampling}). The theorem holds for very restricted circuits, such as commuting (IQP) circuits~\cite{bjs} or circuits of small constant depth. The reason for the latter is a construction from~\cite{terhalDepth}: with postselection, circuits of constant depth can imitate all others by gate teleportation, so the argument above still works~\cite{bjs}. But real devices do not reach multiplicative precision. For a constant \emph{additive} error in the total distribution, the argument needs further assumptions about the \emph{typical} circuit~\cite{aaronsonArkhipov,bremner}. For random circuits a part of them has been proved: computing the output probabilities \emph{exactly} is as hard for typical circuits as for the worst ones~\cite{bouland}. The step to realistic errors is still a conjecture; see the review~\cite{hangleiter}. And hard worst cases do not exclude easy typical ones: there are
 random shallow two-dimensional circuits whose exact simulation is hard in the worst case while an approximate one is easy~\cite{napp}.
 
 \subsection{The methods in the light of complexity}
@@ -105,11 +105,11 @@ random shallow two-dimensional circuits whose exact simulation is hard in the wo
   Circuits & Complexity & What restores full power\\
   \midrule
   General & BQP-complete (estimation) & ---\\
-  Clifford & easy, strongly and weakly; complete for the small class $\oplus$L~\cite{aaronson} & $T$ gates; cost $2^{O(t)}$. Changes in the setting matter as well~\cite{jozsaNest}\\
-  Matchgates on a line & easy & SWAP gates, or $R_Z$ in Section~\ref{sec:fermions}\\
+  Clifford & easy, strongly and weakly~\cite{aaronson} & $T$ gates; cost $2^{O(t)}$. Changes in the setting matter as well~\cite{jozsaNest}\\
+  Matchgates on a line & easy & SWAP gates, or $R_Z$ on all qubits in Section~\ref{sec:fermions}\\
   Small treewidth, or $\chi$ polynomial in $n$ & easy, cost $2^{O(w)}$ or $O(\chi^{3})$ per gate & depth, or a second dimension\\
-  Constant depth & local expectation values easy (Proposition~\ref{prop:cone}); products over all qubits subtle~\cite{bravyiMean}; exact sampling hard~\cite{terhalDepth} & growing depth\\
-  Constant noise, no error correction & expectation values easy on average over inputs~\cite{schuster} & error correction\\
+  Constant depth & local expectation values easy (Proposition~\ref{prop:cone}); products over all qubits subtle~\cite{bravyiMean}; exact sampling hard~\cite{terhalDepth,bjs} & growing depth\\
+  Constant noise, no error correction & depolarizing noise in every layer: expectation values easy on average over inputs~\cite{schuster} & error correction\\
   \bottomrule
 \end{tabular}
 \caption{Families of circuits and the complexity of simulating them. ``Easy'' means polynomial time.}
@@ -118,7 +118,7 @@ random shallow two-dimensional circuits whose exact simulation is hard in the wo
 
 Table~\ref{tab:complexity} makes the message of these notes precise. Each efficient method corresponds to a restricted family, and in each case a small addition restores the full power of quantum computing. If $\mathrm{BQP}\ne\mathrm{BPP}$, this is unavoidable: a method that remained efficient after such an addition would simulate all quantum computers.
 
-\paragraph{Experiment} Complexity classes describe growth, so we measure growth. For the circuits of Section~\ref{sec:onecircuit} with generic angles we count the numbers that each \emph{exact} method stores. At fixed depth 3 (Figure~\ref{fig:expcomplexity}, left), only the state vector grows exponentially. The number of Pauli words and the largest tensor become constant, and the MPS grows linearly. At depth $n$ (right) all advantages are gone. The numbers grow by a factor of $2.0$ per
+\paragraph{Experiment} Complexity classes describe growth, so we measure growth. For the circuits of Section~\ref{sec:onecircuit} with generic angles we count the numbers that each \emph{exact} method stores. At fixed depth 3 (Figure~\ref{fig:expcomplexity}, left), only the state vector grows exponentially. The number of Pauli words (for one expectation value) and the largest tensor (for one amplitude) become constant, and the MPS grows linearly. At depth $n$ (right) all advantages are gone. The numbers grow by a factor of $2.0$ per
 qubit for the state vector, the MPS and the largest tensor, and by $4.0$ for Pauli words, which reach $4^{n}-1$, all words except the identity.
 
 \begin{figure}[!htb]
@@ -132,10 +132,10 @@ qubit for the state vector, the MPS and the largest tensor, and by $4.0$ for Pau
 Complexity theory ignores constant factors and the base of the exponential. In practice these decide. Whether an experiment with 60 qubits takes a supercomputer an hour or a million years is not answered by a statement about large $n$. For this reason the race described in Section~\ref{sec:race} continues although the theory is clear.
 \end{remark}
 
-\begin{exercise}
+\begin{exercise}\label{ex:quadratic}
 Let $f$ be a polynomial of degree 2. Explain why $\#f$ can be computed in polynomial time, using only results from these notes.
 \end{exercise}
 
-\begin{exercise}
+\begin{exercise}\label{ex:estimate}
 Suppose you may run a quantum computer $M$ times. Up to what error can you estimate the amplitude in Theorem~\ref{thm:count} (more precisely, its square)? Why does this not help to count the solutions of $f$ exactly?
 \end{exercise}

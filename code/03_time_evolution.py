@@ -35,7 +35,7 @@ def trotter(psi, steps, order):
         return psi
     for _ in range(steps):
         if order == 1:
-            psi = flip(kick(psi, dt), dt)
+            psi = kick(flip(psi, dt), dt)                             # X terms first, as in the text
         else:
             psi = kick(flip(kick(psi, dt / 2), dt), dt / 2)
     return psi
@@ -49,8 +49,9 @@ def lanczos(psi, m):
         for q in Q:                                                   # stay orthogonal
             w = w - np.vdot(q, w) * q
         b.append(np.linalg.norm(w))
-        if j < m - 1:
-            Q.append(w / b[j])
+        if j == m - 1 or b[j] < 1e-10:                                # done, or nothing new: exact
+            break
+        Q.append(w / b[j])
     e, v = np.linalg.eigh(np.diag(a) + np.diag(b[:-1], 1) + np.diag(b[:-1], -1))
     return np.linalg.norm(psi) * (np.array(Q).T @ (v @ (np.exp(-1j * e * t) * v[0])))
 # [end]
@@ -61,8 +62,9 @@ err = {o: [np.linalg.norm(trotter(start, s, o) - exact) for s in steps] for o in
 slope = {o: np.polyfit(np.log(steps[-4:]), np.log(err[o][-4:]), 1)[0] for o in err}
 ms = np.arange(4, 41, 3); kry = [np.linalg.norm(lanczos(start, m) - exact) for m in ms]
 print("measured slopes:", slope); print("steps 64:", err[1][4], err[2][4]); print("Lanczos:", dict(zip(ms.tolist(), np.array(kry).round(12))))
+A = np.diag(diagonal); B = dense - A; bound = t**2 / (2 * 64) * np.linalg.norm(A @ B - B @ A, 2); print(f"upper bound of the theorem for 64 steps: {bound:.2f}")
 fig, ax = plt.subplots(1, 2, figsize=(6.6, 2.5))
 for o, c, m in ((1, RED, "o"), (2, BLUE, "s")): ax[0].loglog(steps, err[o], m + "-", color=c, ms=4, lw=1, label=f"order {o}")
 ax[0].set(xlabel="time steps $r$", ylabel="error of the state", title="product formulas"); ax[0].legend()
 ax[1].semilogy(ms, kry, "^-", color=VIOLET, ms=4, lw=1); ax[1].set(xlabel=r"multiplications by $H$", title="Lanczos"); fig.tight_layout(); save_figure(fig, "exp-evolution")
-save_results("evolution", slope1=slope[1], slope2=slope[2], err1=dict(zip(steps.tolist(), err[1])), err2=dict(zip(steps.tolist(), err[2])), lanczos=dict(zip(ms.tolist(), kry)))
+save_results("evolution", bound64=bound, slope1=slope[1], slope2=slope[2], err1=dict(zip(steps.tolist(), err[1])), err2=dict(zip(steps.tolist(), err[2])), lanczos=dict(zip(ms.tolist(), kry)))

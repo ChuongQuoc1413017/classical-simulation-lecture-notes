@@ -9,7 +9,7 @@ Diagonalizing the $2^{n}\times2^{n}$ matrix $H$ is possible for perhaps 15 spins
 
 \subsection{Product formulas}
 
-Split $H=A+B$ into two parts whose exponentials are easy. Here $A$ contains all $Z$ terms and $B$ all $X$ terms. For $r$ steps of length $\delta=t/r$, the \emph{first-order product formula} (Trotter formula) is
+Split $H=A+B$ into two parts whose exponentials are easy. Here $A$ contains all $Z$ terms and $B$ all $X$ terms. (The \emph{commutator} $[A,B]=AB-BA$ measures how far $A$ and $B$ are from commuting. The \emph{operator norm} $\norm M$ is the largest factor by which $M$ stretches a vector.) For $r$ steps of length $\delta=t/r$, the \emph{first-order product formula} (Trotter formula) is
 \begin{equation}
   e^{-iHt}\approx\bigl(e^{-iA\delta}e^{-iB\delta}\bigr)^{r}.
 \end{equation}
@@ -70,7 +70,7 @@ After $m$ multiplications by $H$ we know the vectors $\ket\psi,H\ket\psi,\dots,H
 \end{figure}
 
 \begin{byhand}{product formula for a chain of three spins}
-Let $H=A+B$ with $A=Z_1Z_2+Z_2Z_3$ and $B=X_1+X_2+X_3$. Start in $\ket{000}$ and compute $\langle X_2\rangle$ of the middle spin at $t=0.2$. We take a single step, $\delta=0.2$, and describe spins by Bloch vectors.
+Let $H=A+B$ with $A=Z_1Z_2+Z_2Z_3$ and $B=X_1+X_2+X_3$. Start in $\ket{000}$ and compute $\langle X_2\rangle$ of the middle spin at $t=0.2$. We take a single step, $\delta=0.2$, and describe spins by their Bloch vectors $(\langle X\rangle,\langle Y\rangle,\langle Z\rangle)$, on which one-qubit gates act as rotations.
 
 \textbf{Apply $e^{-iB\delta}$.} The three spins do not interact here. Each rotates about $x$ by the angle $2\delta$, from $(0,0,1)$ to $(0,-\sin2\delta,\cos2\delta)$. Each is found in $\ket0$ with probability $\cos^{2}\delta$ and in $\ket1$ with probability $\sin^{2}\delta$.
 
@@ -89,7 +89,7 @@ Let $H=A+B$ with $A=Z_1Z_2+Z_2Z_3$ and $B=X_1+X_2+X_3$. Start in $\ket{000}$ and
   \langle X_2\rangle=\sin2\delta\,\sin4\delta\,\cos2\delta=\tfrac12\sin^{2}4\delta=\tfrac12\sin^{2}0.8=0.257 .
 \]
 
-\textbf{Compare.} The exact value is $0.144$. One step is clearly not enough. With 2, 4 and 8 steps the computer finds $0.204$, $0.175$ and $0.159$. The errors are $0.114$, $0.060$, $0.031$, $0.016$: each doubling of $r$ halves the error, as Theorem~\ref{thm:trotter} predicts.
+\textbf{Compare.} The exact value is $0.144$. One step is clearly not enough. With 2, 4 and 8 steps the computer finds $0.204$, $0.175$ and $0.159$. The errors are $0.114$, $0.060$, $0.031$, $0.016$: each doubling of $r$ halves the error, in agreement with Theorem~\ref{thm:trotter}, whose bound decreases like $1/r$.
 \end{byhand}
 
 \begin{figure}[H]
@@ -117,7 +117,7 @@ The squares of the first components of its eigenvectors are $\frac18,\frac38,\fr
 For $n$ spins the same calculation needs $n+1$ vectors instead of $2^{n}$. This works so well because of the symmetry of $H$ and of the initial state. In general the number of useful vectors grows with $t$.
 \end{byhand}
 
-\paragraph{Experiment} For $n=8$, $t=2$ we compare with exact diagonalization (Figure~\ref{fig:evolution}). On a double logarithmic scale the errors of the product formulas are straight lines with measured slopes $-0.98$ and $-2.00$, as predicted. With 64 steps the errors are $0.074$ and $0.0046$. The Lanczos method behaves differently: the error stays large until $m$ reaches about $20$,
+\paragraph{Experiment} We take~\eqref{eq:ising} with $n=8$, $J=1$, $h=1.05$, $g=0.5$, start in $\ket{0^{n}}$, and compare the state at $t=2$ with exact diagonalization (Figure~\ref{fig:evolution}). On a double logarithmic scale the errors of the product formulas are straight lines with measured slopes $-1.02$ and $-2.00$, which matches the orders $1/r$ and $1/r^{2}$. With 64 steps the errors are $0.078$ and $0.0046$. Theorem~\ref{thm:trotter} only guarantees an error of at most $0.75$ here: it is an upper bound, not a prediction. The Lanczos method behaves differently: the error stays large until $m$ reaches about $20$,
 and then falls faster than exponentially, to $10^{-12}$ at $m=40$.
 
 \begin{figure}[!htb]
@@ -129,6 +129,6 @@ and then falls faster than exponentially, to $10^{-12}$ at $m=40$.
 
 If product formulas are less accurate, why use them? Because each factor is a small \emph{gate}. A product formula turns a physical system into a quantum circuit, so every method for circuits in these notes applies to physics as well, including quantum computers themselves.
 
-\begin{exercise}
+\begin{exercise}\label{ex:trotter}
 Compute $\norm{[A,B]}$ up to a constant for~\eqref{eq:ising} as a function of $n$. How must the number of steps grow with $n$ and $t$ to keep the error of Theorem~\ref{thm:trotter} fixed?
 \end{exercise}
